@@ -78,6 +78,13 @@ function renderGearsUsed(build) {
     '</div>';
   });
   html += '</div>';
+
+  if (build.gearPanelImage) {
+    html += '<div class="gear-panel-wrap reveal" style="margin-top: 1.5rem;">' +
+      '<img src="' + build.gearPanelImage + '" alt="Gear set overview" class="gear-panel-img"' +
+      ' onerror="this.parentElement.style.display=\'none\'" loading="lazy" />' +
+      '</div>';
+  }
   return html;
 }
 
@@ -85,15 +92,8 @@ function renderGearsUsed(build) {
 // GEAR SET SECTION (Panel Image + Cards — NO SKINS)
 // ============================================================
 function renderGearSection(build) {
-  var panelHtml = '';
-  if (build.gearPanelImage) {
-    panelHtml = '<div class="gear-panel-wrap reveal">' +
-      '<img src="' + build.gearPanelImage + '" alt="Gear set overview" class="gear-panel-img"' +
-      ' onerror="this.parentElement.style.display=\'none\'" loading="lazy" />' +
-      '</div>';
-  }
   var cardsHtml = build.gear.map(renderGearCard).join('');
-  return panelHtml + '<div class="gear-grid">' + cardsHtml + '</div>';
+  return '<div class="gear-grid">' + cardsHtml + '</div>';
 }
 
 function renderGearCard(g) {

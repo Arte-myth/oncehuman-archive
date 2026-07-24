@@ -128,6 +128,7 @@ let currentBuild = {
     { slot: "Gloves", icon: "🧤", name: "Gloves Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
     { slot: "Boots", icon: "👢", name: "Boots Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null }
   ],
+  gearPanelImage: null,
   gearsUsed: [
     { text: "3x Set Name", keyGear: false },
     { text: "2x Set Name", keyGear: false },
@@ -264,6 +265,9 @@ function renderBuilder() {
           </div>
         `).join('')}
         <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('gearsUsed')"><span>+ Add Gear</span></div>
+      </div>
+      <div class="gear-panel-wrap" style="margin-top: 1.5rem;">
+        ${renderEditableImage('gearPanelImage', '2/1', '200px')}
       </div>
     </section>
 
@@ -480,8 +484,12 @@ window.toggleKeyGear = function(index) {
 async function submitBuild() {
   const statusEl = document.getElementById('submit-status');
   
+  if (!window.supabaseClient && typeof window.supabase !== 'undefined') {
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
   if (!window.supabaseClient) {
-    alert("Supabase is not configured! Please open js/submit.js and add your SUPABASE_URL and SUPABASE_ANON_KEY to test the upload feature.");
+    alert("Supabase is not configured! Please check your SUPABASE_URL and SUPABASE_ANON_KEY in js/utils.js.");
     return;
   }
 
