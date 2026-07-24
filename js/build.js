@@ -451,11 +451,14 @@ function initTOCTracking() {
 // ============================================================
 // INIT
 // ============================================================
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
   var navSlot  = document.getElementById('nav-slot');
   var footSlot = document.getElementById('footer-slot');
   if (navSlot)  navSlot.innerHTML  = renderNavbar();
   if (footSlot) footSlot.innerHTML = renderFooter();
+
+  // Fetch community builds before checking ID
+  await window.fetchCommunityBuilds();
 
   var params  = new URLSearchParams(window.location.search);
   var buildId = params.get('id');

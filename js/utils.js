@@ -2,6 +2,42 @@
 // Once Human Build Archive — Shared Utilities
 // ============================================================
 
+// --- SUPABASE CONFIGURATION ---
+const SUPABASE_URL = 'https://xqvazkqwvrmsvqxbyhgx.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxdmF6a3F3dnJtc3ZxeGJ5aGd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDg3NDcsImV4cCI6MjEwMDQ4NDc0N30.I4YVGvk9keJYma2dIIEhFj83TGz_5vxaRYVdCGbpWjU';
+const BUCKET_NAME = 'build-images';
+const TABLE_NAME = 'community_builds';
+
+window.supabaseClient = null;
+window.communityBuildsFetched = false;
+
+window.fetchCommunityBuilds = async function() {
+  if (window.communityBuildsFetched) return;
+  
+  if (typeof window.supabase !== 'undefined' && !window.supabaseClient) {
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  if (!window.supabaseClient) return;
+
+  try {
+    const { data, error } = await window.supabaseClient.from(TABLE_NAME).select('build_json');
+    if (error) throw error;
+
+    if (data && data.length > 0) {
+      // Prepend or append community builds to the global BUILDS array
+      // Prepending puts newer community builds first
+      const fetchedBuilds = data.map(row => row.build_json);
+      // Ensure we don't duplicate if called multiple times (though boolean protects this)
+      BUILDS.unshift(...fetchedBuilds);
+    }
+  } catch (err) {
+    console.error("Error fetching community builds:", err);
+  } finally {
+    window.communityBuildsFetched = true;
+  }
+};
+
 /**
  * Render star rating HTML
  */

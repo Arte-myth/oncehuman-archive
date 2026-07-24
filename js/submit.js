@@ -2,20 +2,94 @@
 // Once Human Build Archive — WYSIWYG Build Submitter
 // ============================================================
 
-// --- SUPABASE CONFIGURATION ---
-// IMPORTANT: Replace these with your actual Supabase project details.
-const SUPABASE_URL = 'https://xqvazkqwvrmsvqxbyhgx.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxdmF6a3F3dnJtc3ZxeGJ5aGd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDg3NDcsImV4cCI6MjEwMDQ4NDc0N30.I4YVGvk9keJYma2dIIEhFj83TGz_5vxaRYVdCGbpWjU';
-const BUCKET_NAME = 'build-images'; // Must be a public bucket
-const TABLE_NAME = 'community_builds'; // Must have an 'id' and 'build_json' column
+// --- INDEXEDDB DRAFT SYSTEM ---
+const DB_NAME = "OHArchiveDrafts";
+const STORE_NAME = "drafts";
 
-let supabase = null;
-try {
-  if (typeof window.supabase !== 'undefined') {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = (e) => {
+      e.target.result.createObjectStore(STORE_NAME);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveDraft() {
+  const btn = document.getElementById('btn-save-draft');
+  const statusEl = document.getElementById('submit-status');
+  btn.innerText = "Saving...";
+  
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    
+    const draft = {
+      build: JSON.parse(JSON.stringify(currentBuild)),
+      files: Array.from(filesToUpload.entries())
+    };
+    
+    await new Promise((resolve, reject) => {
+      const req = store.put(draft, "current_draft");
+      req.onsuccess = resolve;
+      req.onerror = reject;
+    });
+    
+    statusEl.innerText = "Draft saved successfully!";
+    setTimeout(() => { if (statusEl.innerText === "Draft saved successfully!") statusEl.innerText = ""; }, 3000);
+  } catch(e) {
+    console.error(e);
+    statusEl.innerText = "Failed to save draft.";
   }
-} catch(e) {
-  console.error("Supabase init error:", e);
+  btn.innerText = "Save Draft";
+}
+
+async function checkDraft() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get("current_draft");
+    req.onsuccess = () => {
+      if (req.result) {
+        document.getElementById('btn-load-draft').style.display = 'flex';
+      }
+    };
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function loadDraft() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get("current_draft");
+    
+    req.onsuccess = () => {
+      if (req.result) {
+        const draft = req.result;
+        currentBuild = draft.build;
+        filesToUpload.clear();
+        
+        for (const [path, file] of draft.files) {
+          filesToUpload.set(path, file);
+          const newUrl = URL.createObjectURL(file);
+          setPath(currentBuild, path, newUrl);
+        }
+        
+        renderBuilder();
+        document.getElementById('submit-status').innerText = "Draft loaded!";
+        setTimeout(() => { document.getElementById('submit-status').innerText = ""; }, 3000);
+      }
+    };
+  } catch(e) {
+    console.error(e);
+  }
 }
 
 // --- STATE MANAGEMENT ---
@@ -109,7 +183,7 @@ function renderEditableImage(path, aspectRatio = 'auto', minHeight = '120px') {
   const hasImage = !!currentSrc;
   
   return `
-    <div class="img-upload-zone ${hasImage ? 'has-image' : ''}" style="aspect-ratio: ${aspectRatio}; min-height: ${minHeight};" data-path="${path}">
+    <div class="img-upload-zone ${hasImage ? 'has-image' : ''}" style="aspect-ratio: ${aspectRatio}; min-height: ${minHeight}; width: 100%;" data-path="${path}">
       <input type="file" accept="image/*" onchange="handleImageUpload(event, '${path}')">
       <div class="img-upload-label">
         <i>📷</i>
@@ -182,11 +256,14 @@ function renderBuilder() {
       <div class="build-section-header"><h2 class="build-section-title">Gears Used</h2></div>
       <div class="gears-used-grid">
         ${currentBuild.gearsUsed.map((g, i) => `
-          <div class="gears-used-card ${g.keyGear ? 'key-gear-card' : ''}">
+          <div class="gears-used-card editable-card-wrapper ${g.keyGear ? 'key-gear-card' : ''}">
+            <button class="btn-remove-item" onclick="removeItem('gearsUsed', ${i})">×</button>
             ${g.keyGear ? '<div class="key-gear-label">Key Gear</div>' : ''}
             <div class="gears-used-text" contenteditable="true" data-path="gearsUsed.${i}.text">${g.text}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:8px; cursor:pointer;" onclick="toggleKeyGear(${i})">Toggle Key Gear</div>
           </div>
         `).join('')}
+        <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('gearsUsed')"><span>+ Add Gear</span></div>
       </div>
     </section>
 
@@ -215,6 +292,106 @@ function renderBuilder() {
       <div class="build-section-header"><h2 class="build-section-title">Cradle Overrides</h2></div>
       <div class="cradle-img-wrap">
         ${renderEditableImage('cradleImage', 'auto', '300px')}
+      </div>
+    </section>
+
+    <!-- SKINS -->
+    <section class="build-section">
+      <div class="build-section-header"><h2 class="build-section-title">Skins</h2></div>
+      <div class="skin-bonus-banner">
+        <div class="skin-bonus-tag-wrap">
+          <span class="skin-bonus-badge">SET BONUS</span>
+          <span class="skin-bonus-set" contenteditable="true" data-path="skinBonus.set">${currentBuild.skinBonus.set}</span>
+        </div>
+        <div class="skin-bonus-value" contenteditable="true" data-path="skinBonus.bonus">${currentBuild.skinBonus.bonus}</div>
+      </div>
+      <div class="skin-grid-clean">
+        ${currentBuild.gear.map((g, i) => `
+          <div class="skin-text-card">
+            <div class="skin-slot-header">${g.slot}</div>
+            <div class="skin-name-display" contenteditable="true" data-path="gear.${i}.skin">${g.skin}</div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <!-- ACCESSORIES -->
+    <section class="build-section">
+      <div class="build-section-header"><h2 class="build-section-title">Accessories</h2></div>
+      <div class="accessories-grid">
+        ${currentBuild.accessories.map((a, i) => `
+          <div class="editable-card-wrapper">
+            <button class="btn-remove-item" onclick="removeItem('accessories', ${i})">×</button>
+            <div class="accessory-card">
+              <div class="accessory-info">
+                <div class="accessory-slot" contenteditable="true" data-path="accessories.${i}.slot" data-placeholder="Slot (e.g. Muzzle)">${a.slot}</div>
+                <div class="accessory-name" contenteditable="true" data-path="accessories.${i}.name" data-placeholder="Accessory Name">${a.name}</div>
+                <div class="accessory-desc" contenteditable="true" data-path="accessories.${i}.desc" data-placeholder="Description">${a.desc}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+        <div class="btn-add-item" onclick="addItem('accessories')">
+          <span>+ Add Accessory</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOD BUFFS -->
+    <section class="build-section">
+      <div class="build-section-header"><h2 class="build-section-title">Food Buffs</h2></div>
+      <div class="food-sections">
+        <div>
+          <div class="food-group-label">Drinks</div>
+          <div class="food-list">
+            ${currentBuild.drinks.map((d, i) => `
+              <div class="editable-card-wrapper">
+                <button class="btn-remove-item" onclick="removeItem('drinks', ${i})">×</button>
+                <div class="food-card">
+                  <div class="food-card-info">
+                    <div class="food-name" contenteditable="true" data-path="drinks.${i}.name" data-placeholder="Drink Name">${d.name}</div>
+                    <div class="food-buff" contenteditable="true" data-path="drinks.${i}.buff" data-placeholder="Buff Effect">${d.buff}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+            <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('drinks')"><span>+ Add Drink</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="food-group-label">Foods</div>
+          <div class="food-list">
+            ${currentBuild.foods.map((f, i) => `
+              <div class="editable-card-wrapper">
+                <button class="btn-remove-item" onclick="removeItem('foods', ${i})">×</button>
+                <div class="food-card">
+                  <div class="food-card-info">
+                    <div class="food-name" contenteditable="true" data-path="foods.${i}.name" data-placeholder="Food Name">${f.name}</div>
+                    <div class="food-buff" contenteditable="true" data-path="foods.${i}.buff" data-placeholder="Buff Effect">${f.buff}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+            <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('foods')"><span>+ Add Food</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="build-section">
+      <div class="build-section-header"><h2 class="build-section-title">Notes</h2></div>
+      <div class="notes-list">
+        ${currentBuild.notes.map((n, i) => `
+          <div class="note-item editable-card-wrapper">
+            <button class="btn-remove-item" style="right:-30px; top:0;" onclick="removeItem('notes', ${i})">×</button>
+            <span class="note-bullet">—</span>
+            <span class="note-text" contenteditable="true" data-path="notes.${i}" data-placeholder="Add a note...">${n}</span>
+          </div>
+        `).join('')}
+        <div class="btn-add-item" style="min-height: 40px; padding: 0.5rem; justify-content: flex-start; margin-top: 10px;" onclick="addItem('notes')">
+          <span>+ Add Note</span>
+        </div>
       </div>
     </section>
   `;
@@ -267,12 +444,43 @@ function renderEditableGearCard(g, path) {
   `;
 }
 
+// --- DYNAMIC LIST HELPERS ---
+
+window.addItem = function(listName) {
+  if (listName === 'accessories') {
+    currentBuild.accessories.push({ slot: "Slot", name: "Accessory Name", desc: "Description" });
+  } else if (listName === 'drinks') {
+    currentBuild.drinks.push({ name: "Drink Name", buff: "Buff Effect" });
+  } else if (listName === 'foods') {
+    currentBuild.foods.push({ name: "Food Name", buff: "Buff Effect" });
+  } else if (listName === 'notes') {
+    currentBuild.notes.push("New note");
+  } else if (listName === 'gearsUsed') {
+    currentBuild.gearsUsed.push({ text: "New Gear", keyGear: false });
+  }
+  renderBuilder();
+};
+
+window.removeItem = function(listName, index) {
+  if (currentBuild[listName]) {
+    currentBuild[listName].splice(index, 1);
+    renderBuilder();
+  }
+};
+
+window.toggleKeyGear = function(index) {
+  if (currentBuild.gearsUsed && currentBuild.gearsUsed[index]) {
+    currentBuild.gearsUsed[index].keyGear = !currentBuild.gearsUsed[index].keyGear;
+    renderBuilder();
+  }
+};
+
 // --- SUBMIT LOGIC ---
 
 async function submitBuild() {
   const statusEl = document.getElementById('submit-status');
   
-  if (!supabase) {
+  if (!window.supabaseClient) {
     alert("Supabase is not configured! Please open js/submit.js and add your SUPABASE_URL and SUPABASE_ANON_KEY to test the upload feature.");
     return;
   }
@@ -289,11 +497,11 @@ async function submitBuild() {
       const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `builds/${fileName}`;
 
-      const { data, error } = await supabase.storage.from(BUCKET_NAME).upload(filePath, file);
+      const { data, error } = await window.supabaseClient.storage.from(BUCKET_NAME).upload(filePath, file);
       if (error) throw error;
 
       // Get public URL
-      const { data: publicData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+      const { data: publicData } = window.supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(filePath);
       
       // Update JSON payload with the public URL instead of blob URL
       setPath(currentBuild, path, publicData.publicUrl);
@@ -303,7 +511,7 @@ async function submitBuild() {
     btn.innerText = "Saving build data...";
     statusEl.innerText = "Saving to database...";
 
-    const { data: dbData, error: dbError } = await supabase
+    const { data: dbData, error: dbError } = await window.supabaseClient
       .from(TABLE_NAME)
       .insert([
         { id: currentBuild.id, build_json: currentBuild }
@@ -331,11 +539,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (navSlot)  navSlot.innerHTML  = renderNavbar();
   if (footSlot) footSlot.innerHTML = renderFooter();
 
-  // Handle submit button
+  // Handle submit and draft buttons
   const submitBtn = document.getElementById('btn-submit-build');
   if (submitBtn) {
     submitBtn.addEventListener('click', submitBuild);
   }
+  
+  const saveBtn = document.getElementById('btn-save-draft');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', saveDraft);
+  }
+  
+  const loadBtn = document.getElementById('btn-load-draft');
+  if (loadBtn) {
+    loadBtn.addEventListener('click', loadDraft);
+  }
+  
+  // Check for existing draft
+  checkDraft();
 
   // Initial render
   try {

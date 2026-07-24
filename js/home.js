@@ -141,7 +141,7 @@ function applyURLParams() {
 }
 
 // ---- Main init ----
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Only run homepage logic if the builds grid exists
   if (!document.getElementById('builds-grid')) return;
 
@@ -150,6 +150,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const footSlot = document.getElementById('footer-slot');
   if (navSlot) navSlot.innerHTML = renderNavbar();
   if (footSlot) footSlot.innerHTML = renderFooter();
+
+  // Fetch community builds before rendering
+  await window.fetchCommunityBuilds();
 
   applyURLParams();
   buildElementChips();
