@@ -178,3 +178,26 @@
   border-color: rgba(255, 255, 255, 0.3);
   color: var(--text-primary);
 }
+
+/* Tiny + button for adding boss swap */
+.btn-add-boss {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+.btn-add-boss:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}

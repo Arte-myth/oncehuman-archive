@@ -219,7 +219,7 @@ function renderBuilder() {
         <div class="container">
           <div class="build-hero-inner">
             <div class="build-hero-img-col">
-              ${renderEditableImage('primaryWeapon.image', 'auto', '200px')}
+              ${renderEditableImage('primaryWeapon.image', '3.3/1', '130px')}
             </div>
             <div class="build-hero-meta">
               <h1 class="build-hero-title" contenteditable="true" data-path="weaponName">${currentBuild.weaponName}</h1>
@@ -267,7 +267,7 @@ function renderBuilder() {
         <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('gearsUsed')"><span>+ Add Gear</span></div>
       </div>
       <div class="gear-panel-wrap" style="margin-top: 1.5rem;">
-        ${renderEditableImage('gearPanelImage', '2/1', '200px')}
+        ${renderEditableImage('gearPanelImage', '2.7/1', '180px')}
       </div>
     </section>
 
@@ -284,8 +284,8 @@ function renderBuilder() {
       <div class="build-section-header"><h2 class="build-section-title">Deviation</h2></div>
       <div class="deviation-clean-card">
         <div class="deviation-images-row">
-          <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.image')}</div>
-          <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.traitsImage')}</div>
+          <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.image', '2/1', '150px')}</div>
+          <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.traitsImage', '9/10', '250px')}</div>
         </div>
         <div class="deviation-clean-name" contenteditable="true" data-path="deviation.name">${currentBuild.deviation.name}</div>
       </div>
@@ -295,7 +295,7 @@ function renderBuilder() {
     <section class="build-section">
       <div class="build-section-header"><h2 class="build-section-title">Cradle Overrides</h2></div>
       <div class="cradle-img-wrap">
-        ${renderEditableImage('cradleImage', 'auto', '300px')}
+        ${renderEditableImage('cradleImage', '5/3', '300px')}
       </div>
     </section>
 
@@ -411,9 +411,12 @@ function renderEditableWeaponCard(w, title, path) {
   return `
     <div class="weapon-card">
       <div class="weapon-card-header">${title}</div>
+      <div class="weapon-img-landscape">
+        ${renderEditableImage(`${path}.image`, '3.3/1', '100px')}
+      </div>
       <div class="weapon-card-body">
         <div class="weapon-field">
-          <span class="weapon-field-label">Weapon Name</span>
+          <span class="weapon-field-label">Weapon</span>
           <span class="weapon-field-value" contenteditable="true" data-path="${path}.name">${w.name}</span>
         </div>
         <div class="weapon-field">
@@ -422,8 +425,10 @@ function renderEditableWeaponCard(w, title, path) {
           <span class="weapon-field-sub" style="display:flex;gap:4px;">Attribute: <span contenteditable="true" data-path="${path}.attribute">${w.attribute}</span></span>
         </div>
         <div class="weapon-field">
-          <span class="weapon-field-label">Weapon Mod Image</span>
-          ${renderEditableImage(`${path}.modImage`, 'auto', '100px')}
+          <span class="weapon-field-label">Weapon Mod</span>
+          <div class="mod-img-card" style="margin-top: 4px;">
+            ${renderEditableImage(`${path}.modImage`, '2.5/1', '80px')}
+          </div>
         </div>
       </div>
     </div>
@@ -431,18 +436,36 @@ function renderEditableWeaponCard(w, title, path) {
 }
 
 function renderEditableGearCard(g, path) {
+  const hasBoss = g.bossmod && g.bossmod !== 'None' && g.bossmod !== '';
+  const bossSection = hasBoss ? `
+        <div class="gear-field boss-mod-field">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="gear-field-label boss-label">Boss Swap</span>
+            <button class="btn-remove-boss" onclick="removeBossMod('${path}')" title="Remove boss swap" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.9rem;padding:2px 6px;">✕</button>
+          </div>
+          <div class="mod-img-card mod-img-card--gear mod-img-card--boss" style="margin-top: 6px;">
+            ${renderEditableImage(`${path}.bossmodImage`, '2.5/1', '70px')}
+          </div>
+        </div>` : `
+        <div style="text-align:center; margin-top: 8px;">
+          <button class="btn-add-boss" onclick="addBossMod('${path}')" title="Add boss swap mod">＋</button>
+        </div>`;
+
   return `
     <div class="gear-card">
       <div class="gear-card-slot">${g.slot}</div>
       <div class="gear-card-body">
         <div class="gear-field">
-          <span class="gear-field-label">Gear</span>
+          <span class="gear-field-label">Gear Piece</span>
           <span class="gear-field-value" contenteditable="true" data-path="${path}.name">${g.name}</span>
         </div>
         <div class="gear-field">
-          <span class="gear-field-label">Mod Image</span>
-          ${renderEditableImage(`${path}.modImage`, 'auto', '80px')}
+          <span class="gear-field-label">Mod</span>
+          <div class="mod-img-card mod-img-card--gear" style="margin-top: 4px;">
+            ${renderEditableImage(`${path}.modImage`, '2.5/1', '70px')}
+          </div>
         </div>
+        ${bossSection}
       </div>
     </div>
   `;
@@ -477,6 +500,20 @@ window.toggleKeyGear = function(index) {
     currentBuild.gearsUsed[index].keyGear = !currentBuild.gearsUsed[index].keyGear;
     renderBuilder();
   }
+};
+
+window.addBossMod = function(path) {
+  // path is like "gear.2" — set bossmod to a placeholder so it shows up
+  setPath(currentBuild, path + '.bossmod', 'Boss Swap');
+  setPath(currentBuild, path + '.bossmodImage', null);
+  renderBuilder();
+};
+
+window.removeBossMod = function(path) {
+  setPath(currentBuild, path + '.bossmod', null);
+  setPath(currentBuild, path + '.bossmodImage', null);
+  filesToUpload.delete(path + '.bossmodImage');
+  renderBuilder();
 };
 
 // --- SUBMIT LOGIC ---
