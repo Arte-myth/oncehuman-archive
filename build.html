@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build — Once Human Archive</title>
+  <meta name="description" content="Detailed weapon build guide for Once Human. Gear, calibrations, food buffs, cradle overrides and more." />
+
+  <!-- Favicon emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/build.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+
+  <!-- Extra tweaks for build page layout -->
+  <style>
+    body { padding-top: 0; }
+
+    /* Override home card for related section */
+    .card-image-wrap { position: relative; }
+    .card-weapon-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+  </style>
+</head>
+<body>
+
+<!-- Nav injection slot -->
+<div id="nav-slot"></div>
+
+<!-- Hero slot -->
+<div id="build-hero-slot"></div>
+
+<!-- ============================================================
+     BUILD CONTENT
+     ============================================================ -->
+<div class="build-page">
+  <div class="container">
+    <div class="build-layout">
+
+      <!-- Main content -->
+      <div id="build-main-content">
+        <!-- Injected by build.js -->
+        <div style="display:flex; flex-direction:column; gap: 2rem; padding: 2rem 0;">
+          <div class="skeleton" style="height: 200px; border-radius: 14px;"></div>
+          <div class="skeleton" style="height: 300px; border-radius: 14px;"></div>
+          <div class="skeleton" style="height: 150px; border-radius: 14px;"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="build-sidebar">
+
+        <!-- Build Info -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            Build Info
+          </div>
+          <div class="sidebar-card-body" id="sidebar-stats">
+            <div class="skeleton" style="height:120px; border-radius:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            Contents
+          </div>
+          <div class="sidebar-card-body" id="build-toc">
+            <div class="skeleton" style="height:180px; border-radius:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Tip card -->
+        <div class="sidebar-card" style="border-color: rgba(255,183,77,0.2);">
+          <div class="sidebar-card-header" style="color: var(--accent-orange);">
+            Pro Tip
+          </div>
+          <div class="sidebar-card-body">
+            <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+              Hold Bingo, use Butterfly's ultimate skill, use Butterfly's attack skill. At the moment the Butterfly hits the target, swap to Bow, which gives a high amount of Weakspot DMG in Bow.
+            </p>
+          </div>
+        </div>
+
+        <!-- Back button -->
+        <a href="index.html" class="btn btn-ghost" style="justify-content:center; width:100%; text-decoration:none;">
+          Back to Archive
+        </a>
+
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<!-- Related builds slot -->
+<div id="related-slot"></div>
+
+<!-- Footer injection slot -->
+<div id="footer-slot"></div>
+
+<!-- Scripts -->
+<script src="data/builds.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/home.js"></script>
+<script src="js/build.js"></script>
+
+</body>
+</html>

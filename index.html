@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Once Human Build Archive — Community Weapon Builds & Optimized Gear</title>
+  <meta name="description" content="Browse the best Once Human weapon builds. Optimized gear, calibrations, mods, food buffs, deviations and cradle overrides — all in one place." />
+  <meta name="keywords" content="Once Human, builds, weapon builds, gear, calibrations, mods, food buffs, deviations, cradle" />
+  <meta property="og:title" content="Once Human Build Archive" />
+  <meta property="og:description" content="Community weapon builds, optimized gear setups, mods, calibrations, food buffs, cradle overrides, and deviations." />
+  <meta property="og:type" content="website" />
+
+  <!-- Favicon emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+</head>
+<body>
+
+<!-- Nav injection slot -->
+<div id="nav-slot"></div>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="home">
+  <div class="hero-content">
+
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Community Build Archive
+    </div>
+
+    <h1 class="hero-title">
+      <span class="word-once">Once </span><span class="word-human">Human</span><br />
+      Build Archive
+    </h1>
+
+    <p class="hero-subtitle">
+      Community weapon builds, optimized gear setups, mods, calibrations,
+      food buffs, cradle overrides, and deviations.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#builds" class="btn btn-primary">
+        <span>Browse Builds</span>
+        <span>↓</span>
+      </a>
+      <a href="#" class="btn btn-ghost">
+        <span>Submit a Build</span>
+      </a>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <input 
+          type="text" 
+          id="search-input"
+          class="search-input" 
+          placeholder="Search weapons, elements, playstyles…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     STATS BANNER
+     ============================================================ -->
+<div class="stats-banner">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" data-target="4" data-suffix="">4</div>
+        <div class="stat-label">Total Builds</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="7" data-suffix="">7</div>
+        <div class="stat-label">Elements Covered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="7" data-suffix="">7</div>
+        <div class="stat-label">Weapon Types</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="100" data-suffix="%">100%</div>
+        <div class="stat-label">Free & Community Made</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FILTERS
+     ============================================================ -->
+<section class="filter-section" id="builds">
+  <div class="container">
+
+    <!-- Element filter -->
+    <div class="filter-group">
+      <span class="filter-label">Filter by Element</span>
+      <div class="chips" id="element-chips">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="filter-group">
+      <span class="filter-label">Weapon Type</span>
+      <div class="chips" id="category-chips">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     BUILDS GRID
+     ============================================================ -->
+<section class="builds-section">
+  <div class="container">
+
+    <div class="builds-header">
+      <div>
+        <h2 style="margin-bottom: 4px;">All Builds</h2>
+        <div class="builds-count" id="builds-count">Loading…</div>
+      </div>
+      <select class="builds-sort" id="sort-select">
+        <option value="featured">Sort: Featured</option>
+        <option value="name">Sort: Name A–Z</option>
+      </select>
+    </div>
+
+    <!-- Build cards injected by JS -->
+    <div class="builds-grid" id="builds-grid">
+      <!-- skeleton placeholders while JS loads -->
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:60%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:40%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:80%;border-radius:6px;"></div>
+        </div>
+      </div>
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:70%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:45%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:75%;border-radius:6px;"></div>
+        </div>
+      </div>
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:55%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:35%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:85%;border-radius:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer injection slot -->
+<div id="footer-slot"></div>
+
+<!-- Scripts -->
+<script src="data/builds.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/home.js"></script>
+
+</body>
+</html>
