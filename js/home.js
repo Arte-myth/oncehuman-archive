@@ -99,7 +99,7 @@ function buildElementChips() {
       ? `style="background: ${conf.glow}; border-color: ${conf.color}40; color: ${conf.color};"`
       : '';
     return `<span class="chip element-chip ${el === activeElement ? 'active' : ''}" 
-                  data-element="${el}" ${style}>${conf ? conf.icon + ' ' : ''}${el}</span>`;
+                  data-element="${el}" ${style}>${el}</span>`;
   }).join('');
 
   wrap.querySelectorAll('.chip').forEach(chip => {
@@ -178,17 +178,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   renderBuilds();
-
-  // Animate stats counter
-  document.querySelectorAll('.stat-number[data-target]').forEach(el => {
-    const target = parseInt(el.dataset.target);
-    let current = 0;
-    const step = Math.ceil(target / 40);
-    const timer = setInterval(() => {
-      current = Math.min(current + step, target);
-      el.textContent = current + (el.dataset.suffix || '');
-      if (current >= target) clearInterval(timer);
-    }, 30);
-  });
 });
 
