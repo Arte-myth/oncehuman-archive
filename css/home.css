@@ -72,12 +72,12 @@
   margin-bottom: 1.25rem;
 }
 
-.hero-title .word-once { color: var(--text-primary); }
-.hero-title .word-human {
-  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 50%, var(--accent-amber) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.hero-logo {
+  max-width: 450px;
+  width: 90%;
+  height: auto;
+  margin-bottom: 0.2rem;
+  display: inline-block;
 }
 
 .hero-subtitle {
