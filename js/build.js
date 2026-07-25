@@ -503,7 +503,10 @@ window.deleteBuild = async function(buildId) {
 document.addEventListener('DOMContentLoaded', async function() {
   var navSlot  = document.getElementById('nav-slot');
   var footSlot = document.getElementById('footer-slot');
-  if (navSlot)  navSlot.innerHTML  = renderNavbar();
+  if (navSlot) {
+    navSlot.innerHTML = renderNavbar();
+    if (typeof updateNavbarAuthUI === 'function') updateNavbarAuthUI();
+  }
   if (footSlot) footSlot.innerHTML = renderFooter();
 
   // Fetch community builds before checking ID

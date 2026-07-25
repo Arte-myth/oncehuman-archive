@@ -169,6 +169,9 @@ function initNavbar() {
       navLinks.classList.toggle('open');
     });
   }
+
+  // Intercept submit clicks for auth popup
+  initAuthInterceptor();
 }
 
 /**
@@ -184,6 +187,46 @@ function showToast(msg, duration = 3000) {
   toast.textContent = msg;
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), duration);
+}
+
+/**
+ * Intercept clicks on submit links if not logged in
+ */
+function initAuthInterceptor() {
+  document.body.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href="submit.html"]');
+    if (link) {
+      if (!window.currentUser) {
+        e.preventDefault();
+        showLoginModal();
+      }
+    }
+  });
+}
+
+function showLoginModal() {
+  let modal = document.getElementById('login-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'login-modal';
+    modal.innerHTML = `
+      <div style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; backdrop-filter:blur(4px);">
+        <div style="background:var(--bg-card); padding:2.5rem; border-radius:12px; border:1px solid rgba(255,255,255,0.1); max-width:400px; width:90%; text-align:center; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+          <button id="close-login-modal" style="position:absolute; top:12px; right:12px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;">✕</button>
+          <h2 style="margin-bottom:1rem; font-size:1.5rem; color:var(--text-primary);">Sign up to submit</h2>
+          <p style="color:var(--text-secondary); margin-bottom:2rem; font-size:0.95rem; line-height:1.5;">You need an account to create and publish your own builds to the community archive.</p>
+          <button onclick="window.login()" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.8rem;">
+            Sign up / Login with Google
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('close-login-modal').addEventListener('click', () => {
+      modal.remove();
+    });
+  }
 }
 
 /**

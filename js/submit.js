@@ -619,8 +619,25 @@ async function submitBuild() {
 document.addEventListener('DOMContentLoaded', () => {
   const navSlot  = document.getElementById('nav-slot');
   const footSlot = document.getElementById('footer-slot');
-  if (navSlot)  navSlot.innerHTML  = renderNavbar();
+  if (navSlot) {
+    navSlot.innerHTML = renderNavbar();
+    if (typeof updateNavbarAuthUI === 'function') updateNavbarAuthUI();
+  }
   if (footSlot) footSlot.innerHTML = renderFooter();
+
+  // Enforce login on submit page
+  if (typeof window.supabase !== 'undefined' && window.supabaseClient) {
+    window.supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        document.getElementById('builder-container').innerHTML = 
+          '<div style="padding: 4rem; text-align: center;">' +
+            '<h2>Login Required</h2>' +
+            '<p style="color: var(--text-muted); margin: 1rem 0;">You must be logged in to submit a build.</p>' +
+            '<button onclick="window.login()" class="btn btn-primary">Login with Google</button>' +
+          '</div>';
+      }
+    });
+  }
 
   // Handle submit and draft buttons
   const submitBtn = document.getElementById('btn-submit-build');

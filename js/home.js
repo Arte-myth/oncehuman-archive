@@ -148,7 +148,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Inject navbar + footer
   const navSlot = document.getElementById('nav-slot');
   const footSlot = document.getElementById('footer-slot');
-  if (navSlot) navSlot.innerHTML = renderNavbar();
+  if (navSlot) {
+    navSlot.innerHTML = renderNavbar();
+    if (typeof updateNavbarAuthUI === 'function') updateNavbarAuthUI();
+  }
   if (footSlot) footSlot.innerHTML = renderFooter();
 
   // Fetch community builds before rendering
