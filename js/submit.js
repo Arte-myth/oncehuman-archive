@@ -536,44 +536,74 @@ async function submitBuild() {
   statusEl.innerText = "Processing images...";
 
   try {
-    // 1. Upload all files
+    // 1. Upload all image files to Supabase Storage
+    const totalFiles = filesToUpload.size;
+    let uploadedCount = 0;
+
     for (const [path, file] of filesToUpload.entries()) {
+      uploadedCount++;
+      statusEl.innerText = `Uploading image ${uploadedCount}/${totalFiles}...`;
+      console.log(`Uploading: ${path} (${file.name}, ${file.size} bytes)`);
+
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `builds/${fileName}`;
 
-      const { data, error } = await window.supabaseClient.storage.from(BUCKET_NAME).upload(filePath, file);
-      if (error) throw error;
+      try {
+        const { data, error } = await window.supabaseClient.storage.from(BUCKET_NAME).upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
 
-      // Get public URL
-      const { data: publicData } = window.supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(filePath);
-      
-      // Update JSON payload with the public URL instead of blob URL
-      setPath(currentBuild, path, publicData.publicUrl);
+        if (error) {
+          console.error(`Storage upload error for ${path}:`, error);
+          throw new Error(`Image upload failed for "${path}": ${error.message}`);
+        }
+
+        // Get public URL
+        const { data: publicData } = window.supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+        setPath(currentBuild, path, publicData.publicUrl);
+        console.log(`Uploaded ${path} → ${publicData.publicUrl}`);
+      } catch (uploadErr) {
+        // If storage fails, try to continue without images
+        console.error(`Failed to upload ${path}:`, uploadErr);
+        throw uploadErr;
+      }
     }
 
-    // 2. Insert into database
+    // 2. Clean up any remaining blob: URLs (fields where user didn't upload but had blob refs)
+    // Replace any blob: URLs with null so they don't break the JSON
+    const buildJson = JSON.parse(JSON.stringify(currentBuild, (key, value) => {
+      if (typeof value === 'string' && value.startsWith('blob:')) return null;
+      return value;
+    }));
+
+    // 3. Insert into database
     btn.innerText = "Saving build data...";
     statusEl.innerText = "Saving to database...";
+    console.log("Inserting build into database:", buildJson.id);
 
     const { data: dbData, error: dbError } = await window.supabaseClient
       .from(TABLE_NAME)
       .insert([
-        { id: currentBuild.id, build_json: currentBuild }
+        { id: buildJson.id, build_json: buildJson }
       ]);
 
-    if (dbError) throw dbError;
+    if (dbError) {
+      console.error("Database insert error:", dbError);
+      throw new Error(`Database error: ${dbError.message}`);
+    }
 
     statusEl.innerText = "";
     alert("Build submitted successfully!");
     window.location.href = "index.html";
 
   } catch (err) {
-    console.error(err);
+    console.error("Submit error:", err);
     alert("Error submitting build: " + err.message);
     btn.disabled = false;
     btn.innerText = "Publish Build";
-    statusEl.innerText = "Upload failed.";
+    statusEl.innerText = "Upload failed. Check console for details.";
   }
 }
 
