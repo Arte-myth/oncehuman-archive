@@ -416,7 +416,7 @@ function renderBuildPage(build) {
           '<div class="sidebar-card" style="border-color: rgba(239, 83, 80, 0.3);">' +
             '<div class="sidebar-card-header" style="color: #ef5350;">Manage Build</div>' +
             '<div class="sidebar-card-body" style="display:flex; flex-direction:column; gap:10px;">' +
-              '<button onclick="window.location.href=\\\'submit.html?edit=' + build.id + '\\\'" class="btn btn-ghost" style="width:100%; justify-content:center; border: 1px solid rgba(255,255,255,0.2);">Edit Build</button>' +
+              '<button onclick="editBuild(\\\'' + build.id + '\\\')" class="btn btn-ghost" style="width:100%; justify-content:center; border: 1px solid rgba(255,255,255,0.2);">Edit Build</button>' +
               '<button onclick="deleteBuild(\\\'' + build.id + '\\\')" class="btn btn-ghost" style="width:100%; justify-content:center; color:#ef5350; border: 1px solid rgba(239, 83, 80, 0.3);">Delete Build</button>' +
             '</div>' +
           '</div>';
@@ -467,6 +467,14 @@ function initTOCTracking() {
 // ============================================================
 // ADMIN / OWNER ACTIONS
 // ============================================================
+window.editBuild = function(buildId) {
+  var build = window.getBuildById(buildId);
+  if (!build) return;
+  // Save to the exact same key that submit.js uses for loadDraft
+  localStorage.setItem('oncehuman_draft_build', JSON.stringify(build));
+  window.location.href = 'submit.html';
+};
+
 window.deleteBuild = async function(buildId) {
   if (!confirm("Are you sure you want to delete this build? This cannot be undone.")) return;
 

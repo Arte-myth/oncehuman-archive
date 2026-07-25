@@ -582,10 +582,10 @@ async function submitBuild() {
       return value;
     }));
 
-    // 3. Insert into database
+    // 3. Upsert into database
     btn.innerText = "Saving build data...";
     statusEl.innerText = "Saving to database...";
-    console.log("Inserting build into database:", buildJson.id);
+    console.log("Upserting build into database:", buildJson.id);
 
     const { data: dbData, error: dbError } = await window.supabaseClient
       .from(TABLE_NAME)
@@ -593,12 +593,12 @@ async function submitBuild() {
         { 
           id: buildJson.id, 
           build_json: buildJson,
-          user_id: currentBuild.user_id || window.currentUser.id 
+          user_id: buildJson.user_id || window.currentUser.id 
         }
-      ]);
+      ], { onConflict: 'id' });
 
     if (dbError) {
-      console.error("Database insert error:", dbError);
+      console.error("Database upsert error:", dbError);
       throw new Error(`Database error: ${dbError.message}`);
     }
 
@@ -625,53 +625,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (footSlot) footSlot.innerHTML = renderFooter();
 
-  // Enforce login and handle Edit Mode
+  // Enforce login on submit page
   if (typeof window.supabase !== 'undefined' && window.supabaseClient) {
-    window.supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
+    window.supabaseClient.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         document.getElementById('builder-container').innerHTML = 
           '<div style="padding: 4rem; text-align: center;">' +
             '<h2>Login Required</h2>' +
-            '<p style="color: var(--text-muted); margin: 1rem 0;">You must be logged in to submit or edit a build.</p>' +
+            '<p style="color: var(--text-muted); margin: 1rem 0;">You must be logged in to submit a build.</p>' +
             '<button onclick="window.login()" class="btn btn-primary">Login with Google</button>' +
           '</div>';
-        return;
-      }
-
-      // Check for edit mode
-      const params = new URLSearchParams(window.location.search);
-      const editId = params.get('edit');
-      
-      if (editId) {
-        try {
-          const { data, error } = await window.supabaseClient
-            .from('community_builds')
-            .select('user_id, build_json')
-            .eq('id', editId)
-            .single();
-            
-          if (error) throw error;
-          
-          if (data) {
-            // Check permissions: Must be admin or owner
-            if (window.isAdmin() || session.user.id === data.user_id) {
-              currentBuild = data.build_json;
-              currentBuild.user_id = data.user_id; // preserve owner if admin is editing
-              renderBuilder();
-              
-              const btn = document.getElementById('btn-submit-build');
-              if (btn) btn.innerText = "Update Build";
-              
-              showToast("Loaded build for editing");
-            } else {
-              alert("You do not have permission to edit this build.");
-              window.location.href = "index.html";
-            }
-          }
-        } catch (err) {
-          console.error("Error loading build for edit:", err);
-          alert("Could not load the build for editing.");
-        }
       }
     });
   }
@@ -692,7 +655,20 @@ document.addEventListener('DOMContentLoaded', () => {
     loadBtn.addEventListener('click', loadDraft);
   }
   
-  // Check for existing draft
+  // Check for edit draft from localStorage
+  const editDraftStr = localStorage.getItem('oncehuman_draft_build');
+  if (editDraftStr) {
+    try {
+      currentBuild = JSON.parse(editDraftStr);
+      localStorage.removeItem('oncehuman_draft_build');
+      document.getElementById('submit-status').innerText = "Loaded build for editing.";
+      setTimeout(() => { document.getElementById('submit-status').innerText = ""; }, 3000);
+    } catch(err) {
+      console.error("Failed to parse edit draft", err);
+    }
+  }
+  
+  // Check for existing IDB draft
   checkDraft();
 
   // Initial render
