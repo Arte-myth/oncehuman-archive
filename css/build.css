@@ -734,6 +734,7 @@
 }
 
 @media (max-width: 768px) {
+  .build-hero { padding: 3rem 1rem; }
   .build-hero-inner { grid-template-columns: 1fr; text-align: center; }
   .build-hero-img-col { justify-content: center; }
   .build-breadcrumb { justify-content: center; }
@@ -743,5 +744,10 @@
   .accessories-grid { grid-template-columns: 1fr; }
   .food-sections { grid-template-columns: 1fr; }
   .deviation-images-row { grid-template-columns: 1fr; }
+  
+  .weapon-card, .gear-card-clean, .accessory-card, .food-card, .pro-tip-card {
+    padding: 1.25rem;
+  }
+}
   .related-grid { grid-template-columns: 1fr; }
 }

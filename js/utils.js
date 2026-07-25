@@ -246,31 +246,73 @@ function renderNavbar() {
       <!-- Auth UI injected here by updateNavbarAuthUI() -->
     </li>
   </ul>
-  <div class="hamburger" id="hamburger">
+  <!-- Hamburger hidden on mobile now in CSS, but keeping HTML for structural backward compatibility -->
+  <div class="hamburger" id="hamburger" style="display:none;">
     <span></span><span></span><span></span>
   </div>
-</nav>`;
+</nav>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-bottom-nav">
+  <a href="index.html" class="mobile-nav-item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <span>Home</span>
+  </a>
+  <a href="index.html#builds" class="mobile-nav-item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+    <span>Builds</span>
+  </a>
+  <a href="submit.html" class="mobile-nav-item mobile-nav-submit">
+    <div class="submit-btn-inner">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </div>
+  </a>
+  <div class="mobile-nav-item" id="mobile-nav-auth-slot" style="cursor:pointer;">
+    <!-- Auth UI injected here -->
+  </div>
+</nav>
+`;
 }
 
 function updateNavbarAuthUI() {
   const slot = document.getElementById('nav-auth-slot');
-  if (!slot) return;
+  const mobileSlot = document.getElementById('mobile-nav-auth-slot');
 
   if (window.currentUser) {
     const avatarUrl = window.currentUser.user_metadata?.avatar_url || '';
-    const name = window.currentUser.user_metadata?.full_name || 'User';
-    slot.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px;">
-        ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
-        <button onclick="window.logout()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;" title="Logout">Logout</button>
-      </div>
-    `;
+    
+    if (slot) {
+      slot.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
+          <button onclick="window.logout()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;" title="Logout">Logout</button>
+        </div>
+      `;
+    }
+    if (mobileSlot) {
+      mobileSlot.innerHTML = `
+        <div onclick="window.logout()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center;">
+          ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:24px; height:24px; border-radius:50%; margin-bottom: 4px;">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
+          <span>Logout</span>
+        </div>
+      `;
+    }
   } else {
-    slot.innerHTML = `
-      <button onclick="window.login()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:4px 10px; color:var(--text-primary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;">
-        Login
-      </button>
-    `;
+    if (slot) {
+      slot.innerHTML = `
+        <button onclick="window.login()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:4px 10px; color:var(--text-primary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;">
+          Login
+        </button>
+      `;
+    }
+    if (mobileSlot) {
+      mobileSlot.innerHTML = `
+        <div onclick="window.login()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          <span>Login</span>
+        </div>
+      `;
+    }
   }
 }
 
