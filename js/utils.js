@@ -283,17 +283,17 @@ function updateNavbarAuthUI() {
     
     if (slot) {
       slot.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div onclick="window.showProfileModal()" style="display:flex; align-items:center; gap:8px; cursor:pointer;" title="Profile">
           ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
-          <button onclick="window.logout()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;" title="Logout">Logout</button>
+          <span style="color:var(--text-primary); font-family:var(--font-heading); font-size:0.9rem;">Profile</span>
         </div>
       `;
     }
     if (mobileSlot) {
       mobileSlot.innerHTML = `
-        <div onclick="window.logout()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center;">
+        <div onclick="window.showProfileModal()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center; cursor:pointer;">
           ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:24px; height:24px; border-radius:50%; margin-bottom: 4px;">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
-          <span>Logout</span>
+          <span>Profile</span>
         </div>
       `;
     }
@@ -432,3 +432,126 @@ function createModal(title, message, isConfirm, resolve) {
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
 }
+
+window.gamingPrompt = function(title, message, placeholder = '') {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'gaming-modal-overlay';
+    
+    const modal = document.createElement('div');
+    modal.className = 'gaming-modal';
+    
+    const h3 = document.createElement('h3');
+    h3.textContent = title;
+    
+    const p = document.createElement('p');
+    p.textContent = message;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.style.width = '100%';
+    input.style.padding = '12px 16px';
+    input.style.marginBottom = '20px';
+    input.style.background = 'rgba(0,0,0,0.5)';
+    input.style.border = '1px solid var(--border-medium)';
+    input.style.color = 'var(--text-primary)';
+    input.style.borderRadius = 'var(--radius-sm)';
+    input.style.fontFamily = 'var(--font-main)';
+    
+    const actions = document.createElement('div');
+    actions.className = 'gaming-modal-actions';
+    
+    const btnOk = document.createElement('button');
+    btnOk.className = 'btn btn-primary';
+    btnOk.textContent = 'SUBMIT';
+    btnOk.onclick = () => {
+      const val = input.value.trim();
+      document.body.removeChild(overlay);
+      resolve(val);
+    };
+    
+    const btnCancel = document.createElement('button');
+    btnCancel.className = 'btn btn-ghost';
+    btnCancel.textContent = 'CANCEL';
+    btnCancel.onclick = () => {
+      document.body.removeChild(overlay);
+      resolve(null);
+    };
+    
+    actions.appendChild(btnOk);
+    actions.appendChild(btnCancel);
+    
+    modal.appendChild(h3);
+    modal.appendChild(p);
+    modal.appendChild(input);
+    modal.appendChild(actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    
+    input.focus();
+  });
+};
+
+window.showProfileModal = function() {
+  if (!window.currentUser) return;
+  const currentNick = window.currentUser.user_metadata?.nickname || '';
+
+  let modal = document.getElementById('profile-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'profile-modal';
+    modal.innerHTML = `
+      <div style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; backdrop-filter:blur(10px);">
+        <div class="gaming-modal">
+          <button id="close-profile-modal" style="position:absolute; top:12px; right:12px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;">✕</button>
+          <h3>User Profile</h3>
+          
+          <div style="margin-bottom: 20px; text-align: left;">
+            <label style="display:block; color:var(--text-muted); font-size:0.85rem; margin-bottom:5px;">Email</label>
+            <div style="color:var(--text-secondary); padding:10px; background:rgba(0,0,0,0.3); border-radius:4px;">${window.currentUser.email}</div>
+          </div>
+
+          <div style="margin-bottom: 25px; text-align: left;">
+            <label style="display:block; color:var(--text-muted); font-size:0.85rem; margin-bottom:5px;">Nickname (Author Name)</label>
+            <input type="text" id="profile-nickname-input" value="${currentNick}" placeholder="Enter your nickname" style="width:100%; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border-medium); color:var(--text-primary); border-radius:4px; font-family:var(--font-main);">
+          </div>
+          
+          <div class="gaming-modal-actions" style="flex-direction:column; gap:10px;">
+            <button id="save-profile-btn" class="btn btn-primary" style="width:100%; justify-content:center;">Save Profile</button>
+            <button onclick="window.logout()" class="btn btn-ghost" style="width:100%; justify-content:center;">Logout</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('close-profile-modal').addEventListener('click', () => {
+      modal.remove();
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-profile-btn');
+      const input = document.getElementById('profile-nickname-input');
+      const newNick = input.value.trim();
+      
+      btn.textContent = 'Saving...';
+      btn.disabled = true;
+
+      const { data, error } = await window.supabaseClient.auth.updateUser({
+        data: { nickname: newNick }
+      });
+
+      if (error) {
+        await window.gamingAlert('Error', 'Failed to update profile: ' + error.message);
+      } else {
+        window.currentUser = data.user;
+        await window.gamingAlert('Success', 'Profile updated successfully!');
+        modal.remove();
+      }
+      
+      btn.textContent = 'Save Profile';
+      btn.disabled = false;
+    });
+  }
+};

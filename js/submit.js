@@ -535,6 +535,23 @@ async function submitBuild() {
     return;
   }
 
+  let nickname = window.currentUser.user_metadata?.nickname;
+  if (!nickname) {
+    nickname = await window.gamingPrompt("Nickname Required", "Please enter an author nickname to publish this build:", "e.g. MetaSlayer99");
+    if (!nickname) return; // User cancelled
+    
+    statusEl.innerText = "Saving nickname...";
+    const { data, error } = await window.supabaseClient.auth.updateUser({
+      data: { nickname: nickname }
+    });
+    if (error) {
+      await window.gamingAlert("Error", "Failed to save nickname: " + error.message);
+      statusEl.innerText = "";
+      return;
+    }
+    window.currentUser = data.user;
+  }
+
   const btn = document.getElementById('btn-submit-build');
   btn.disabled = true;
   btn.innerText = "Uploading images...";
@@ -581,6 +598,9 @@ async function submitBuild() {
       if (typeof value === 'string' && value.startsWith('blob:')) return null;
       return value;
     }));
+
+    // Attach author
+    buildJson.author = nickname;
 
     // 3. Upsert into database
     btn.innerText = "Saving build data...";

@@ -375,7 +375,8 @@ function renderBuildPage(build) {
 
     // Sidebar stats
     document.getElementById('sidebar-stats').innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+      '<div style="display:flex;flex-direction:column;gap:12px;">' +
+        (build.author ? '<div><div class="gear-field-label" style="margin-bottom:4px;">Author</div><span style="font-weight:600; color:var(--text-primary);">' + build.author + '</span></div>' : '') +
         '<div><div class="gear-field-label" style="margin-bottom:4px;">Element</div>' + renderElementBadge(build.element) + '</div>' +
         '<div><div class="gear-field-label" style="margin-bottom:4px;">Category</div>' +
           '<span style="font-weight:600;">' + build.category + '</span></div>' +

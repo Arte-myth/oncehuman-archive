@@ -38,6 +38,7 @@ function renderBuildCard(build) {
 
     <div class="card-badges">
       ${renderElementBadge(build.element)}
+      ${build.author ? `<span style="font-size:0.75rem; color:var(--text-muted); margin-left:auto;">By: ${build.author}</span>` : ''}
     </div>
 
     <div class="card-tags">
