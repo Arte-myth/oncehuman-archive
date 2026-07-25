@@ -332,3 +332,61 @@ document.addEventListener('DOMContentLoaded', () => {
   initReveal();
   initAuthInterceptor();
 });
+
+// ============================================================
+// CUSTOM GAMING MODALS
+// ============================================================
+window.gamingAlert = function(title, message) {
+  return new Promise((resolve) => {
+    createModal(title, message, false, resolve);
+  });
+};
+
+window.gamingConfirm = function(title, message) {
+  return new Promise((resolve) => {
+    createModal(title, message, true, resolve);
+  });
+};
+
+function createModal(title, message, isConfirm, resolve) {
+  const overlay = document.createElement('div');
+  overlay.className = 'gaming-modal-overlay';
+  
+  const modal = document.createElement('div');
+  modal.className = 'gaming-modal';
+  
+  const h3 = document.createElement('h3');
+  h3.textContent = title;
+  
+  const p = document.createElement('p');
+  p.textContent = message;
+  
+  const actions = document.createElement('div');
+  actions.className = 'gaming-modal-actions';
+  
+  const btnOk = document.createElement('button');
+  btnOk.className = 'btn btn-primary';
+  btnOk.textContent = isConfirm ? 'CONFIRM' : 'OK';
+  btnOk.onclick = () => {
+    document.body.removeChild(overlay);
+    resolve(true);
+  };
+  actions.appendChild(btnOk);
+  
+  if (isConfirm) {
+    const btnCancel = document.createElement('button');
+    btnCancel.className = 'btn btn-ghost';
+    btnCancel.textContent = 'CANCEL';
+    btnCancel.onclick = () => {
+      document.body.removeChild(overlay);
+      resolve(false);
+    };
+    actions.appendChild(btnCancel);
+  }
+  
+  modal.appendChild(h3);
+  modal.appendChild(p);
+  modal.appendChild(actions);
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+}

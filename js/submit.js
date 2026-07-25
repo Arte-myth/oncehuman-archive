@@ -526,12 +526,12 @@ async function submitBuild() {
   }
 
   if (!window.supabaseClient) {
-    alert("Supabase is not configured! Please check your SUPABASE_URL and SUPABASE_ANON_KEY in js/utils.js.");
+    await window.gamingAlert("System Error", "Supabase is not configured! Please check your SUPABASE_URL and SUPABASE_ANON_KEY in js/utils.js.");
     return;
   }
 
   if (!window.currentUser) {
-    alert("You must be logged in to submit a build.");
+    await window.gamingAlert("Login Required", "You must be logged in to submit a build.");
     return;
   }
 
@@ -603,12 +603,12 @@ async function submitBuild() {
     }
 
     statusEl.innerText = "";
-    alert("Build submitted successfully!");
+    await window.gamingAlert("Success", "Build submitted successfully!");
     window.location.href = "index.html";
 
   } catch (err) {
     console.error("Submit error:", err);
-    alert("Error submitting build: " + err.message);
+    await window.gamingAlert("Error", "Error submitting build: " + err.message);
     btn.disabled = false;
     btn.innerText = "Publish Build";
     statusEl.innerText = "Upload failed. Check console for details.";

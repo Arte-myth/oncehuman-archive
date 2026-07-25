@@ -481,10 +481,11 @@ window.editBuild = function(buildId) {
 };
 
 window.deleteBuild = async function(buildId) {
-  if (!confirm("Are you sure you want to delete this build? This cannot be undone.")) return;
+  const confirmed = await window.gamingConfirm("Delete Build", "Are you sure you want to delete this build? This cannot be undone.");
+  if (!confirmed) return;
 
   if (!window.supabaseClient) {
-    alert("Database connection not available.");
+    await window.gamingAlert("System Error", "Database connection not available.");
     return;
   }
 
@@ -501,12 +502,12 @@ window.deleteBuild = async function(buildId) {
     // to find all image URLs (primaryWeapon.image, etc.) and call supabase.storage.from('build-images').remove([paths])
     // to delete the orphaned images. For now, deleting the DB row is the primary action.
 
-    alert("Build deleted successfully!");
+    await window.gamingAlert("Success", "Build deleted successfully!");
     window.location.href = "index.html";
 
   } catch(err) {
-    console.error("Error deleting build:", err);
-    alert("Failed to delete build: " + err.message);
+    console.error("Delete error:", err);
+    await window.gamingAlert("Error", "Failed to delete build: " + err.message);
   }
 };
 

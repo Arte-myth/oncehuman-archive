@@ -336,3 +336,79 @@ a { color: inherit; text-decoration: none; }
     z-index: 99;
   }
 }
+
+/* ---- Gaming Modals ---- */
+.gaming-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: modalFadeIn 0.2s forwards ease-out;
+}
+
+.gaming-modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--glow-blue);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  max-width: 450px;
+  width: 90%;
+  text-align: center;
+  transform: translateY(30px) scale(0.95);
+  animation: modalSlideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+.gaming-modal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--color-surge), transparent);
+  animation: modalScan 2s infinite linear;
+}
+
+.gaming-modal h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.gaming-modal p {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.gaming-modal-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.gaming-modal-actions .btn {
+  min-width: 120px;
+  justify-content: center;
+}
+
+@keyframes modalFadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  to { transform: translateY(0) scale(1); }
+}
+
+@keyframes modalScan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
