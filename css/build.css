@@ -759,13 +759,10 @@
   .toc-list {
     display: flex !important;
     flex-direction: row;
-    overflow-x: auto;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
     padding-bottom: 5px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
   }
-  .toc-list::-webkit-scrollbar { display: none; }
   .toc-item {
     white-space: nowrap;
     background: rgba(255,255,255,0.05);

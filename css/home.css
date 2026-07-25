@@ -412,16 +412,9 @@
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .builds-grid { grid-template-columns: 1fr; }
   
-  /* Horizontal swipeable filters */
+  /* Make filters wrap instead of swipe to prevent zooming issues */
   .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-  }
-  .chips::-webkit-scrollbar {
-    display: none; /* Chrome/Safari */
+    flex-wrap: wrap;
   }
   
   .filter-section {
