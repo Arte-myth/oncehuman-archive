@@ -589,11 +589,11 @@ async function submitBuild() {
 
     const { data: dbData, error: dbError } = await window.supabaseClient
       .from(TABLE_NAME)
-      .insert([
+      .upsert([
         { 
           id: buildJson.id, 
           build_json: buildJson,
-          user_id: window.currentUser.id 
+          user_id: currentBuild.user_id || window.currentUser.id 
         }
       ]);
 
@@ -625,16 +625,53 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (footSlot) footSlot.innerHTML = renderFooter();
 
-  // Enforce login on submit page
+  // Enforce login and handle Edit Mode
   if (typeof window.supabase !== 'undefined' && window.supabaseClient) {
-    window.supabaseClient.auth.getSession().then(({ data: { session } }) => {
+    window.supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) {
         document.getElementById('builder-container').innerHTML = 
           '<div style="padding: 4rem; text-align: center;">' +
             '<h2>Login Required</h2>' +
-            '<p style="color: var(--text-muted); margin: 1rem 0;">You must be logged in to submit a build.</p>' +
+            '<p style="color: var(--text-muted); margin: 1rem 0;">You must be logged in to submit or edit a build.</p>' +
             '<button onclick="window.login()" class="btn btn-primary">Login with Google</button>' +
           '</div>';
+        return;
+      }
+
+      // Check for edit mode
+      const params = new URLSearchParams(window.location.search);
+      const editId = params.get('edit');
+      
+      if (editId) {
+        try {
+          const { data, error } = await window.supabaseClient
+            .from('community_builds')
+            .select('user_id, build_json')
+            .eq('id', editId)
+            .single();
+            
+          if (error) throw error;
+          
+          if (data) {
+            // Check permissions: Must be admin or owner
+            if (window.isAdmin() || session.user.id === data.user_id) {
+              currentBuild = data.build_json;
+              currentBuild.user_id = data.user_id; // preserve owner if admin is editing
+              renderBuilder();
+              
+              const btn = document.getElementById('btn-submit-build');
+              if (btn) btn.innerText = "Update Build";
+              
+              showToast("Loaded build for editing");
+            } else {
+              alert("You do not have permission to edit this build.");
+              window.location.href = "index.html";
+            }
+          }
+        } catch (err) {
+          console.error("Error loading build for edit:", err);
+          alert("Could not load the build for editing.");
+        }
       }
     });
   }
