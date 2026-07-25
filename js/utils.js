@@ -169,9 +169,6 @@ function initNavbar() {
       navLinks.classList.toggle('open');
     });
   }
-
-  // Intercept submit clicks for auth popup
-  initAuthInterceptor();
 }
 
 /**
@@ -331,4 +328,5 @@ function renderFooter() {
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initReveal();
+  initAuthInterceptor();
 });
