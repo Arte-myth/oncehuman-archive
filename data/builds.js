@@ -142,9 +142,10 @@ const ELEMENTS = {
   "Bounce":           { color: "#f5f5f5", glow: "rgba(245,245,245,0.2)", gradient: "linear-gradient(135deg, #525252, #f5f5f5)" },
   "Burn":             { color: "#737373", glow: "rgba(115,115,115,0.2)",   gradient: "linear-gradient(135deg, #0a0a0a, #737373)" },
   "Unstable Bomber":  { color: "#a3a3a3", glow: "rgba(163,163,163,0.2)", gradient: "linear-gradient(135deg, #1f1f1f, #a3a3a3)" },
-  "Bullseye":         { color: "#d4d4d4", glow: "rgba(212,212,212,0.2)",  gradient: "linear-gradient(135deg, #262626, #d4d4d4)" }
+  "Bullseye":         { color: "#d4d4d4", glow: "rgba(212,212,212,0.2)",  gradient: "linear-gradient(135deg, #262626, #d4d4d4)" },
+  "Fortress Warfare": { color: "#e5e5e5", glow: "rgba(255,255,255,0.2)",  gradient: "linear-gradient(135deg, #525252, #a3a3a3)" }
 };
 
 const CATEGORIES = ["All", "Assault Rifles", "SMGs", "Sniper Rifles", "Shotguns", "Bows", "Pistols", "LMGs"];
-const FILTER_ELEMENTS = ["All", "Frost", "Power Surge", "Shrapnel", "Bounce", "Burn", "Unstable Bomber", "Bullseye"];
+const FILTER_ELEMENTS = ["All", "Frost", "Power Surge", "Shrapnel", "Bounce", "Burn", "Unstable Bomber", "Bullseye", "Fortress Warfare"];
 
