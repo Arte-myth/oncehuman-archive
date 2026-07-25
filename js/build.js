@@ -130,7 +130,7 @@ function renderGearCard(g) {
 // ============================================================
 function renderSkins(gear, skinBonus) {
   var bannerHtml = '';
-  if (skinBonus) {
+  if (skinBonus && skinBonus.set && skinBonus.bonus) {
     bannerHtml = '<div class="skin-bonus-banner reveal">' +
       '<div class="skin-bonus-tag-wrap">' +
         '<span class="skin-bonus-badge">SET BONUS</span>' +
@@ -163,7 +163,7 @@ function renderAccessories(accessories) {
       '<div class="accessory-info">' +
         '<div class="accessory-slot">' + a.slot + '</div>' +
         '<div class="accessory-name">' + a.name + '</div>' +
-        '<div class="accessory-desc">' + a.desc + '</div>' +
+        (a.desc ? '<div class="accessory-desc">' + a.desc + '</div>' : '') +
       '</div>' +
     '</div>';
   });
@@ -182,7 +182,7 @@ function renderFoodSection(drinks, foods) {
     return '<div class="food-card reveal">' +
       '<div class="food-card-info">' +
         '<div class="food-name">' + f.name + '</div>' +
-        '<div class="food-buff">' + f.buff + '</div>' +
+        (f.buff ? '<div class="food-buff">' + f.buff + '</div>' : '') +
       '</div>' +
     '</div>';
   }

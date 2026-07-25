@@ -96,57 +96,57 @@ async function loadDraft() {
 // This object mirrors the structure of builds in data/builds.js
 let currentBuild = {
   id: "custom-" + Date.now(),
-  weaponName: "Weapon Name",
-  buildName: "Build Title",
+  weaponName: "",
+  buildName: "",
   element: "Frost",
   category: "Assault Rifles",
-  tags: ["PvE", "Bossing"],
+  tags: ["PvE"],
   primaryWeapon: {
-    name: "Weapon Name",
+    name: "",
     image: null,
     imageAspect: "weapon",
-    calibration: "Lightweight Style",
-    attribute: "Crit Rate",
-    mod: "Mod Name",
-    modKeyword: "Keyword",
+    calibration: "",
+    attribute: "",
+    mod: "",
+    modKeyword: "",
     modImage: null
   },
   secondaryWeapon: {
-    name: "Secondary Name",
+    name: "",
     image: null,
-    calibration: "Rapid Shot Style",
-    attribute: "Weakspot DMG",
-    mod: "Mod Name",
-    modKeyword: "Keyword",
+    calibration: "",
+    attribute: "",
+    mod: "",
+    modKeyword: "",
     modImage: null
   },
   gear: [
-    { slot: "Helmet", icon: "🪖", name: "Helmet Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
-    { slot: "Mask", icon: "🎭", name: "Mask Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
-    { slot: "Chest", icon: "👕", name: "Chest Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
-    { slot: "Pants", icon: "👖", name: "Pants Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
-    { slot: "Gloves", icon: "🧤", name: "Gloves Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null },
-    { slot: "Boots", icon: "👢", name: "Boots Name", image: null, mod: "Mod Name", modKeyword: "Keyword", modImage: null, skin: "None", bossmod: null }
+    { slot: "Helmet", icon: "🪖", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null },
+    { slot: "Mask", icon: "🎭", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null },
+    { slot: "Chest", icon: "👕", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null },
+    { slot: "Pants", icon: "👖", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null },
+    { slot: "Gloves", icon: "🧤", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null },
+    { slot: "Boots", icon: "👢", name: "", image: null, mod: "", modKeyword: "", modImage: null, skin: "", bossmod: null }
   ],
   gearPanelImage: null,
   gearsUsed: [
-    { text: "3x Set Name", keyGear: false },
-    { text: "2x Set Name", keyGear: false },
-    { text: "Key Gear Name", keyGear: true }
+    { text: "", keyGear: false },
+    { text: "", keyGear: false },
+    { text: "", keyGear: true }
   ],
-  skinBonus: { set: "Skin Set Name", bonus: "Skin Bonus Description" },
+  skinBonus: { set: "", bonus: "" },
   deviation: {
-    name: "Deviation Name",
+    name: "",
     image: null,
     traitsImage: null,
-    description: "Deviation description",
-    recommendedTrait: "Recommended Trait",
-    traitDesc: "Trait effect"
+    description: "",
+    recommendedTrait: "",
+    traitDesc: ""
   },
   cradleImage: null,
-  cradleNodes: "Nodes (e.g. 1, 2, 3)",
+  cradleNodes: "",
   notes: [
-    "Important tip 1"
+    ""
   ],
   drinks: [],
   foods: [],
@@ -222,8 +222,8 @@ function renderBuilder() {
               ${renderEditableImage('primaryWeapon.image', '3.3/1', '130px')}
             </div>
             <div class="build-hero-meta">
-              <h1 class="build-hero-title" contenteditable="true" data-path="weaponName">${currentBuild.weaponName}</h1>
-              <p style="font-size:1.1rem;color:var(--text-secondary);font-weight:500;" contenteditable="true" data-path="buildName">${currentBuild.buildName}</p>
+              <h1 class="build-hero-title" contenteditable="true" data-path="weaponName" data-placeholder="Weapon Name">${currentBuild.weaponName}</h1>
+              <p style="font-size:1.1rem;color:var(--text-secondary);font-weight:500;" contenteditable="true" data-path="buildName" data-placeholder="Build Title">${currentBuild.buildName}</p>
               
               <div style="display:flex;gap:10px;align-items:center;">
                 <select class="editable-select" onchange="currentBuild.element=this.value; renderBuilder();">
@@ -260,7 +260,7 @@ function renderBuilder() {
           <div class="gears-used-card editable-card-wrapper ${g.keyGear ? 'key-gear-card' : ''}">
             <button class="btn-remove-item" onclick="removeItem('gearsUsed', ${i})">×</button>
             ${g.keyGear ? '<div class="key-gear-label">Key Gear</div>' : ''}
-            <div class="gears-used-text" contenteditable="true" data-path="gearsUsed.${i}.text">${g.text}</div>
+            <div class="gears-used-text" contenteditable="true" data-path="gearsUsed.${i}.text" data-placeholder="e.g. 3x Lonewolf">${g.text}</div>
             <div style="font-size:0.7rem; color:var(--text-muted); margin-top:8px; cursor:pointer;" onclick="toggleKeyGear(${i})">Toggle Key Gear</div>
           </div>
         `).join('')}
@@ -287,7 +287,7 @@ function renderBuilder() {
           <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.image', '2/1', '150px')}</div>
           <div class="deviation-clean-img-wrap">${renderEditableImage('deviation.traitsImage', '9/10', '250px')}</div>
         </div>
-        <div class="deviation-clean-name" contenteditable="true" data-path="deviation.name">${currentBuild.deviation.name}</div>
+        <div class="deviation-clean-name" contenteditable="true" data-path="deviation.name" data-placeholder="Deviation Name">${currentBuild.deviation.name}</div>
       </div>
     </section>
 
@@ -305,15 +305,15 @@ function renderBuilder() {
       <div class="skin-bonus-banner">
         <div class="skin-bonus-tag-wrap">
           <span class="skin-bonus-badge">SET BONUS</span>
-          <span class="skin-bonus-set" contenteditable="true" data-path="skinBonus.set">${currentBuild.skinBonus.set}</span>
+          <span class="skin-bonus-set" contenteditable="true" data-path="skinBonus.set" data-placeholder="Skin Set Name">${currentBuild.skinBonus.set}</span>
         </div>
-        <div class="skin-bonus-value" contenteditable="true" data-path="skinBonus.bonus">${currentBuild.skinBonus.bonus}</div>
+        <div class="skin-bonus-value" contenteditable="true" data-path="skinBonus.bonus" data-placeholder="Bonus Description">${currentBuild.skinBonus.bonus}</div>
       </div>
       <div class="skin-grid-clean">
         ${currentBuild.gear.map((g, i) => `
           <div class="skin-text-card">
             <div class="skin-slot-header">${g.slot}</div>
-            <div class="skin-name-display" contenteditable="true" data-path="gear.${i}.skin">${g.skin}</div>
+            <div class="skin-name-display" contenteditable="true" data-path="gear.${i}.skin" data-placeholder="Skin Name">${g.skin}</div>
           </div>
         `).join('')}
       </div>
@@ -417,12 +417,12 @@ function renderEditableWeaponCard(w, title, path) {
       <div class="weapon-card-body">
         <div class="weapon-field">
           <span class="weapon-field-label">Weapon</span>
-          <span class="weapon-field-value" contenteditable="true" data-path="${path}.name">${w.name}</span>
+          <span class="weapon-field-value" contenteditable="true" data-path="${path}.name" data-placeholder="Weapon Name">${w.name}</span>
         </div>
         <div class="weapon-field">
           <span class="weapon-field-label">Calibration</span>
-          <span class="weapon-field-value" contenteditable="true" data-path="${path}.calibration">${w.calibration}</span>
-          <span class="weapon-field-sub" style="display:flex;gap:4px;">Attribute: <span contenteditable="true" data-path="${path}.attribute">${w.attribute}</span></span>
+          <span class="weapon-field-value" contenteditable="true" data-path="${path}.calibration" data-placeholder="Calibration Style">${w.calibration}</span>
+          <span class="weapon-field-sub" style="display:flex;gap:4px;">Attribute: <span contenteditable="true" data-path="${path}.attribute" data-placeholder="Attribute">${w.attribute}</span></span>
         </div>
         <div class="weapon-field">
           <span class="weapon-field-label">Weapon Mod</span>
@@ -457,7 +457,7 @@ function renderEditableGearCard(g, path) {
       <div class="gear-card-body">
         <div class="gear-field">
           <span class="gear-field-label">Gear Piece</span>
-          <span class="gear-field-value" contenteditable="true" data-path="${path}.name">${g.name}</span>
+          <span class="gear-field-value" contenteditable="true" data-path="${path}.name" data-placeholder="Gear Name">${g.name}</span>
         </div>
         <div class="gear-field">
           <span class="gear-field-label">Mod</span>
@@ -475,15 +475,15 @@ function renderEditableGearCard(g, path) {
 
 window.addItem = function(listName) {
   if (listName === 'accessories') {
-    currentBuild.accessories.push({ slot: "Slot", name: "Accessory Name", desc: "Description" });
+    currentBuild.accessories.push({ slot: "", name: "", desc: "" });
   } else if (listName === 'drinks') {
-    currentBuild.drinks.push({ name: "Drink Name", buff: "Buff Effect" });
+    currentBuild.drinks.push({ name: "", buff: "" });
   } else if (listName === 'foods') {
-    currentBuild.foods.push({ name: "Food Name", buff: "Buff Effect" });
-  } else if (listName === 'notes') {
-    currentBuild.notes.push("New note");
+    currentBuild.foods.push({ name: "", buff: "" });
   } else if (listName === 'gearsUsed') {
-    currentBuild.gearsUsed.push({ text: "New Gear", keyGear: false });
+    currentBuild.gearsUsed.push({ text: "", keyGear: false });
+  } else if (listName === 'notes') {
+    currentBuild.notes.push("");
   }
   renderBuilder();
 };
