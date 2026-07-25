@@ -320,7 +320,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---- Responsive Base ---- */
 @media (max-width: 768px) {
-  .navbar { padding: 0 1.5rem; }
+  .navbar { display: none !important; }
   .nav-links { display: none; }
   .hamburger { display: none !important; } /* Hidden completely, replaced by bottom nav */
   body { padding-bottom: 70px; } /* Space for bottom nav */
