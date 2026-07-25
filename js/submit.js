@@ -530,6 +530,11 @@ async function submitBuild() {
     return;
   }
 
+  if (!window.currentUser) {
+    alert("You must be logged in to submit a build.");
+    return;
+  }
+
   const btn = document.getElementById('btn-submit-build');
   btn.disabled = true;
   btn.innerText = "Uploading images...";
@@ -571,8 +576,7 @@ async function submitBuild() {
       }
     }
 
-    // 2. Clean up any remaining blob: URLs (fields where user didn't upload but had blob refs)
-    // Replace any blob: URLs with null so they don't break the JSON
+    // 2. Clean up any remaining blob: URLs
     const buildJson = JSON.parse(JSON.stringify(currentBuild, (key, value) => {
       if (typeof value === 'string' && value.startsWith('blob:')) return null;
       return value;
@@ -586,7 +590,11 @@ async function submitBuild() {
     const { data: dbData, error: dbError } = await window.supabaseClient
       .from(TABLE_NAME)
       .insert([
-        { id: buildJson.id, build_json: buildJson }
+        { 
+          id: buildJson.id, 
+          build_json: buildJson,
+          user_id: window.currentUser.id 
+        }
       ]);
 
     if (dbError) {

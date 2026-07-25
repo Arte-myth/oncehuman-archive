@@ -407,6 +407,22 @@ function renderBuildPage(build) {
 
     document.getElementById('build-main-content').innerHTML = sections.join('');
 
+    // Admin / Owner Actions
+    var adminSlot = document.getElementById('admin-actions-slot');
+    if (adminSlot && window.currentUser) {
+      // Check if user is admin OR if they own this build
+      if (window.isAdmin() || window.currentUser.id === build.user_id) {
+        adminSlot.innerHTML = 
+          '<div class="sidebar-card" style="border-color: rgba(239, 83, 80, 0.3);">' +
+            '<div class="sidebar-card-header" style="color: #ef5350;">Manage Build</div>' +
+            '<div class="sidebar-card-body" style="display:flex; flex-direction:column; gap:10px;">' +
+              '<button onclick="alert(\\\'Edit functionality coming soon\\\')" class="btn btn-ghost" style="width:100%; justify-content:center; border: 1px solid rgba(255,255,255,0.2);">Edit Build</button>' +
+              '<button onclick="deleteBuild(\\\'' + build.id + '\\\')" class="btn btn-ghost" style="width:100%; justify-content:center; color:#ef5350; border: 1px solid rgba(239, 83, 80, 0.3);">Delete Build</button>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+
     // Related
     document.getElementById('related-slot').innerHTML = renderRelated(build.id);
 
@@ -447,6 +463,39 @@ function initTOCTracking() {
 
   sections.forEach(function(s) { observer.observe(s); });
 }
+
+// ============================================================
+// ADMIN / OWNER ACTIONS
+// ============================================================
+window.deleteBuild = async function(buildId) {
+  if (!confirm("Are you sure you want to delete this build? This cannot be undone.")) return;
+
+  if (!window.supabaseClient) {
+    alert("Database connection not available.");
+    return;
+  }
+
+  try {
+    // 1. Delete from database
+    const { error: dbError } = await window.supabaseClient
+      .from('community_builds')
+      .delete()
+      .eq('id', buildId);
+
+    if (dbError) throw dbError;
+
+    // 2. (Optional) In a full production app, you would also loop through the build's JSON
+    // to find all image URLs (primaryWeapon.image, etc.) and call supabase.storage.from('build-images').remove([paths])
+    // to delete the orphaned images. For now, deleting the DB row is the primary action.
+
+    alert("Build deleted successfully!");
+    window.location.href = "index.html";
+
+  } catch(err) {
+    console.error("Error deleting build:", err);
+    alert("Failed to delete build: " + err.message);
+  }
+};
 
 // ============================================================
 // INIT

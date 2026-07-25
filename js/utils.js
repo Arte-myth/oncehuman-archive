@@ -10,25 +10,73 @@ const TABLE_NAME = 'community_builds';
 
 window.supabaseClient = null;
 window.communityBuildsFetched = false;
+window.currentUser = null;
+window.isAdminUser = false;
+
+window.isAdmin = function() {
+  return window.isAdminUser;
+};
+
+// Initialize Supabase immediately
+if (typeof window.supabase !== 'undefined') {
+  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  
+  const checkAdminStatus = async (user) => {
+    if (!user) {
+      window.isAdminUser = false;
+      return;
+    }
+    // Check if this user's ID exists in the admins table
+    const { data } = await window.supabaseClient.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+    window.isAdminUser = !!data;
+  };
+
+  // Get initial session
+  window.supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
+    window.currentUser = session ? session.user : null;
+    await checkAdminStatus(window.currentUser);
+    updateNavbarAuthUI();
+  });
+
+  // Listen for auth changes
+  window.supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+    window.currentUser = session ? session.user : null;
+    await checkAdminStatus(window.currentUser);
+    updateNavbarAuthUI();
+  });
+}
+
+window.login = async function() {
+  if (!window.supabaseClient) return;
+  const { error } = await window.supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin
+    }
+  });
+  if (error) console.error("Login error:", error.message);
+};
+
+window.logout = async function() {
+  if (!window.supabaseClient) return;
+  await window.supabaseClient.auth.signOut();
+  window.location.reload();
+};
 
 window.fetchCommunityBuilds = async function() {
   if (window.communityBuildsFetched) return;
-  
-  if (typeof window.supabase !== 'undefined' && !window.supabaseClient) {
-    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-
   if (!window.supabaseClient) return;
 
   try {
-    const { data, error } = await window.supabaseClient.from(TABLE_NAME).select('build_json');
+    const { data, error } = await window.supabaseClient.from(TABLE_NAME).select('id, user_id, build_json');
     if (error) throw error;
 
     if (data && data.length > 0) {
-      // Prepend or append community builds to the global BUILDS array
-      // Prepending puts newer community builds first
-      const fetchedBuilds = data.map(row => row.build_json);
-      // Ensure we don't duplicate if called multiple times (though boolean protects this)
+      const fetchedBuilds = data.map(row => {
+        let b = row.build_json;
+        b.user_id = row.user_id; // Attach DB user_id to the JSON object in memory
+        return b;
+      });
       BUILDS.unshift(...fetchedBuilds);
     }
   } catch (err) {
@@ -152,11 +200,36 @@ function renderNavbar() {
     <li><a href="index.html">Home</a></li>
     <li><a href="index.html#builds">Builds</a></li>
     <li><a href="submit.html" class="nav-cta">+ Submit Build</a></li>
+    <li id="nav-auth-slot" style="margin-left: 10px;">
+      <!-- Auth UI injected here by updateNavbarAuthUI() -->
+    </li>
   </ul>
   <div class="hamburger" id="hamburger">
     <span></span><span></span><span></span>
   </div>
 </nav>`;
+}
+
+function updateNavbarAuthUI() {
+  const slot = document.getElementById('nav-auth-slot');
+  if (!slot) return;
+
+  if (window.currentUser) {
+    const avatarUrl = window.currentUser.user_metadata?.avatar_url || '';
+    const name = window.currentUser.user_metadata?.full_name || 'User';
+    slot.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px;">
+        ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
+        <button onclick="window.logout()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;" title="Logout">Logout</button>
+      </div>
+    `;
+  } else {
+    slot.innerHTML = `
+      <button onclick="window.login()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:4px 10px; color:var(--text-primary); cursor:pointer; font-family:var(--font-heading); font-size:0.9rem;">
+        Login
+      </button>
+    `;
+  }
 }
 
 /**
