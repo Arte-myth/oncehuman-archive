@@ -408,20 +408,7 @@ function renderBuildPage(build) {
     document.getElementById('build-main-content').innerHTML = sections.join('');
 
     // Admin / Owner Actions
-    var adminSlot = document.getElementById('admin-actions-slot');
-    if (adminSlot && window.currentUser) {
-      // Check if user is admin OR if they own this build
-      if (window.isAdmin() || window.currentUser.id === build.user_id) {
-        adminSlot.innerHTML = 
-          '<div class="sidebar-card" style="border-color: rgba(239, 83, 80, 0.3);">' +
-            '<div class="sidebar-card-header" style="color: #ef5350;">Manage Build</div>' +
-            '<div class="sidebar-card-body" style="display:flex; flex-direction:column; gap:10px;">' +
-              '<button onclick="editBuild(\'' + build.id + '\')" class="btn btn-ghost" style="width:100%; justify-content:center; border: 1px solid rgba(255,255,255,0.2);">Edit Build</button>' +
-              '<button onclick="deleteBuild(\'' + build.id + '\')" class="btn btn-ghost" style="width:100%; justify-content:center; color:#ef5350; border: 1px solid rgba(239, 83, 80, 0.3);">Delete Build</button>' +
-            '</div>' +
-          '</div>';
-      }
-    }
+    window.renderAdminActions(build);
 
     // Related
     document.getElementById('related-slot').innerHTML = renderRelated(build.id);
@@ -467,6 +454,24 @@ function initTOCTracking() {
 // ============================================================
 // ADMIN / OWNER ACTIONS
 // ============================================================
+window.renderAdminActions = function(build) {
+  var adminSlot = document.getElementById('admin-actions-slot');
+  if (!adminSlot) return;
+
+  if (window.currentUser && (window.isAdmin() || window.currentUser.id === build.user_id)) {
+    adminSlot.innerHTML = 
+      '<div class="sidebar-card" style="border-color: rgba(239, 83, 80, 0.3);">' +
+        '<div class="sidebar-card-header" style="color: #ef5350;">Manage Build</div>' +
+        '<div class="sidebar-card-body" style="display:flex; flex-direction:column; gap:10px;">' +
+          '<button onclick="editBuild(\'' + build.id + '\')" class="btn btn-ghost" style="width:100%; justify-content:center; border: 1px solid rgba(255,255,255,0.2);">Edit Build</button>' +
+          '<button onclick="deleteBuild(\'' + build.id + '\')" class="btn btn-ghost" style="width:100%; justify-content:center; color:#ef5350; border: 1px solid rgba(239, 83, 80, 0.3);">Delete Build</button>' +
+        '</div>' +
+      '</div>';
+  } else {
+    adminSlot.innerHTML = '';
+  }
+};
+
 window.editBuild = function(buildId) {
   var build = getBuildById(buildId);
   if (!build) return;
@@ -539,4 +544,8 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   renderBuildPage(build);
+
+  document.addEventListener('authReady', () => {
+    window.renderAdminActions(build);
+  });
 });

@@ -36,6 +36,7 @@ if (typeof window.supabase !== 'undefined') {
     window.currentUser = session ? session.user : null;
     await checkAdminStatus(window.currentUser);
     updateNavbarAuthUI();
+    document.dispatchEvent(new CustomEvent('authReady'));
   });
 
   // Listen for auth changes
@@ -43,6 +44,7 @@ if (typeof window.supabase !== 'undefined') {
     window.currentUser = session ? session.user : null;
     await checkAdminStatus(window.currentUser);
     updateNavbarAuthUI();
+    document.dispatchEvent(new CustomEvent('authReady'));
   });
 }
 
