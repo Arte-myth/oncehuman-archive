@@ -14,149 +14,225 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/main.css?v=2" />
+  <link rel="stylesheet" href="css/home.css?v=2" />
+
+  <style>
+    /* Lock the landing page — no scrolling at all */
+    html, body {
+      overflow: hidden;
+      height: 100%;
+      max-height: 100vh;
+      background: #050505;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* ── Cinematic video wrapper ── */
+    .hero-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* ── Video: film-grade filter + cinematic breathing zoom ── */
+    .hero-video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 110%;
+      min-height: 110%;
+      width: auto;
+      height: auto;
+      object-fit: cover;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1);
+      /* Keeping it cinematic, a bit cooler and darker */
+      filter: brightness(0.6) saturate(0.8) contrast(1.15) sepia(0.1) hue-rotate(180deg);
+      animation: cinematicZoom 10s ease-in-out infinite alternate;
+    }
+
+    /* ── Vignette + bottom fade overlay ── */
+    .hero-video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(0,0,0,0.1)  0%,
+          rgba(0,0,0,0.0) 35%,
+          rgba(0,0,0,0.5) 75%,
+          rgba(0,0,0,0.95) 100%
+        ),
+        radial-gradient(
+          ellipse at center,
+          transparent 20%,
+          rgba(0,0,0,0.85) 100%
+        );
+    }
+
+    @keyframes cinematicZoom {
+      from { transform: translate(-50%, -50%) scale(1);    }
+      to   { transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    /* ── Hero Content (Mega Title) ── */
+    .mega-hero {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding-top: 15vh; /* Pushes text down */
+    }
+
+    .mega-title {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .mega-title-main {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: #e0f2fe; /* Frosty cyan-white */
+      text-transform: uppercase;
+      text-shadow: 0 10px 40px rgba(224, 242, 254, 0.2);
+    }
+
+    .mega-title-sub {
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Bottom Action Buttons ── */
+    .bottom-actions {
+      position: absolute;
+      bottom: 8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 24px;
+      z-index: 10;
+    }
+
+    .tech-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      padding: 16px 32px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: white;
+      text-decoration: none;
+      background: rgba(0, 229, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 8px;
+      box-shadow: 
+        0 0 15px rgba(0, 229, 255, 0.1), 
+        inset 0 0 15px rgba(0, 229, 255, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-shadow: 0 0 4px rgba(255,255,255,0.2);
+    }
+
+    .tech-btn:hover {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: rgba(0, 229, 255, 0.8);
+      box-shadow: 
+        0 0 30px rgba(0, 229, 255, 0.3), 
+        inset 0 0 25px rgba(0, 229, 255, 0.2);
+      transform: translateY(-2px);
+      text-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+
+    /* Vfx particles - subtle dots floating */
+    .vfx-particles {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(0, 229, 255, 0.05) 0%, transparent 5%),
+        radial-gradient(circle at 80% 60%, rgba(0, 229, 255, 0.05) 0%, transparent 5%),
+        radial-gradient(circle at 40% 80%, rgba(0, 229, 255, 0.03) 0%, transparent 4%);
+      background-size: 100% 100%;
+    }
+  </style>
 </head>
 <body>
 
+<!-- Background cinematic video -->
+<div class="hero-video-wrap">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="images/hero-placeholder.mp4.mp4" type="video/mp4">
+  </video>
+  <div class="vfx-particles"></div>
+</div>
 <!-- Nav injection slot -->
 <div id="nav-slot"></div>
 
-<!-- ============================================================
-     HERO
-     ============================================================ -->
-<section class="hero" id="home">
-  <div class="hero-content">
+<!-- Mega Hero Section -->
+<section class="mega-hero">
+  <div class="mega-title">
+    <div class="mega-title-main">ONCE HUMAN<br/>ARCHIVE</div>
+    <div class="mega-title-sub">Build Archive</div>
+  </div>
 
-    <div class="hero-eyebrow">
-      <span class="dot"></span>
-      Community Build Archive
-    </div>
-
-    <h1 class="hero-title">
-      <img src="images/Once-Human-Logo.png" alt="Once Human" class="hero-logo" /><br />
-      Build Archive
-    </h1>
-
-    <p class="hero-subtitle">
-      Community weapon builds, optimized gear setups, mods, calibrations,
-      food buffs, cradle overrides, and deviations.
-    </p>
-
-    <div class="hero-actions">
-      <a href="#builds" class="btn btn-primary">
-        <span>Browse Builds</span>
-        <span>↓</span>
-      </a>
-      <a href="submit.html" class="btn btn-ghost">
-        <span>Submit a Build</span>
-      </a>
-    </div>
-
-    <!-- Search -->
-    <div class="search-section">
-      <div class="search-wrapper">
-        <input 
-          type="text" 
-          id="search-input"
-          class="search-input" 
-          placeholder="Search weapons, elements, playstyles…"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-      </div>
-    </div>
-
+  <div class="bottom-actions">
+    <a href="builds.html" class="tech-btn">Explore Builds</a>
+    <a href="submit.html" class="tech-btn">Submit Build</a>
   </div>
 </section>
-
-
-<!-- ============================================================
-     FILTERS
-     ============================================================ -->
-<section class="filter-section" id="builds">
-  <div class="container">
-
-    <!-- Element filter -->
-    <div class="filter-group">
-      <span class="filter-label">Filter by Element</span>
-      <div class="chips" id="element-chips">
-        <!-- Injected by JS -->
-      </div>
-    </div>
-
-    <!-- Category filter -->
-    <div class="filter-group">
-      <span class="filter-label">Weapon Type</span>
-      <div class="chips" id="category-chips">
-        <!-- Injected by JS -->
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ============================================================
-     BUILDS GRID
-     ============================================================ -->
-<section class="builds-section">
-  <div class="container">
-
-    <div class="builds-header">
-      <div>
-        <h2 style="margin-bottom: 4px;">All Builds</h2>
-        <div class="builds-count" id="builds-count">Loading…</div>
-      </div>
-      <select class="builds-sort" id="sort-select">
-        <option value="featured">Sort: Featured</option>
-        <option value="name">Sort: Name A–Z</option>
-      </select>
-    </div>
-
-    <!-- Build cards injected by JS -->
-    <div class="builds-grid" id="builds-grid">
-      <!-- skeleton placeholders while JS loads -->
-      <div class="build-card">
-        <div class="card-image-wrap skeleton" style="height:160px;"></div>
-        <div class="card-body" style="gap:12px;">
-          <div class="skeleton" style="height:22px;width:60%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:40%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:80%;border-radius:6px;"></div>
-        </div>
-      </div>
-      <div class="build-card">
-        <div class="card-image-wrap skeleton" style="height:160px;"></div>
-        <div class="card-body" style="gap:12px;">
-          <div class="skeleton" style="height:22px;width:70%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:45%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:75%;border-radius:6px;"></div>
-        </div>
-      </div>
-      <div class="build-card">
-        <div class="card-image-wrap skeleton" style="height:160px;"></div>
-        <div class="card-body" style="gap:12px;">
-          <div class="skeleton" style="height:22px;width:55%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:35%;border-radius:6px;"></div>
-          <div class="skeleton" style="height:14px;width:85%;border-radius:6px;"></div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- Footer injection slot -->
-<div id="footer-slot"></div>
-
-<!-- Supabase SDK (CDN) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Scripts -->
 <script src="data/builds.js"></script>
 <script src="js/utils.js"></script>
-<script src="js/home.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Inject the navbar
+    const navSlot = document.getElementById('nav-slot');
+    if (navSlot) {
+      navSlot.innerHTML = renderNavbar();
+      if (typeof updateNavbarAuthUI === 'function') updateNavbarAuthUI();
+      
+      // Make the Home link active manually since we're on index.html
+      const homeLink = document.querySelector('.notch-links a[href="index.html"]');
+      if (homeLink) homeLink.classList.add('active');
+    }
+    
+    // Force video loop via JS as a fallback if the native loop attribute fails
+    const video = document.querySelector('.hero-video');
+    if (video) {
+      video.addEventListener('ended', () => {
+        video.currentTime = 0;
+        video.play().catch(e => console.error("Playback failed:", e));
+      });
+    }
+  });
+</script>
 
 </body>
 </html>

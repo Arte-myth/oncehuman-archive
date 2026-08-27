@@ -233,38 +233,39 @@ function showLoginModal() {
  */
 function renderNavbar() {
   return `
-<nav class="navbar" id="navbar">
-  <div class="nav-logo">
-    <div class="logo-icon"><span style="font-weight:900; font-size:0.8rem; letter-spacing:1px; color:#fff;">OH</span></div>
-    <div class="logo-text"><span>Once Human</span> Archive</div>
+<!-- Top Glass Notch Navbar -->
+<nav class="notch-nav">
+  <div class="notch-logo">
+    <div class="notch-logo-icon">OH</div>
   </div>
-  <ul class="nav-links" id="nav-links">
-    <li><a href="index.html">Home</a></li>
-    <li><a href="index.html#builds">Builds</a></li>
-    <li><a href="submit.html" class="nav-cta">+ Submit Build</a></li>
-    <li id="nav-auth-slot" style="margin-left: 10px;">
-      <!-- Auth UI injected here by updateNavbarAuthUI() -->
-    </li>
-  </ul>
-  <!-- Hamburger hidden on mobile now in CSS, but keeping HTML for structural backward compatibility -->
-  <div class="hamburger" id="hamburger" style="display:none;">
-    <span></span><span></span><span></span>
+  <div class="notch-links">
+    <a href="index.html">Home</a>
+    <a href="builds.html">Builds</a>
+    <a href="submit.html">+ Submit Build</a>
+  </div>
+  <div class="notch-profile" id="nav-auth-slot">
+    <!-- Auth UI injected here by updateNavbarAuthUI() -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+      <circle cx="12" cy="7" r="4"></circle>
+    </svg>
+    _arte_myth_
   </div>
 </nav>
 
-<!-- Mobile Bottom Nav -->
-<nav class="mobile-bottom-nav">
+<!-- Mobile Bottom Nav (Updated for darker theme) -->
+<nav class="mobile-bottom-nav" style="background: rgba(10,10,10,0.8); backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.05);">
   <a href="index.html" class="mobile-nav-item">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
     <span>Home</span>
   </a>
-  <a href="index.html#builds" class="mobile-nav-item">
+  <a href="builds.html" class="mobile-nav-item">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
     <span>Builds</span>
   </a>
-  <a href="submit.html" class="mobile-nav-item mobile-nav-submit">
-    <div class="submit-btn-inner">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+  <a href="submit.html" class="mobile-nav-item mobile-nav-submit" style="background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); box-shadow: 0 0 15px rgba(0,229,255,0.1);">
+    <div class="submit-btn-inner" style="background: transparent;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
     </div>
   </a>
   <div class="mobile-nav-item" id="mobile-nav-auth-slot" style="cursor:pointer;">
@@ -285,7 +286,7 @@ function updateNavbarAuthUI() {
       slot.innerHTML = `
         <div onclick="window.showProfileModal()" style="display:flex; align-items:center; gap:8px; cursor:pointer;" title="Profile">
           ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
-          <span style="color:var(--text-primary); font-family:var(--font-heading); font-size:0.9rem;">Profile</span>
+          <span style="color:var(--text-primary); font-family:var(--font-heading); font-size:0.9rem;">_arte_myth_</span>
         </div>
       `;
     }
@@ -293,7 +294,7 @@ function updateNavbarAuthUI() {
       mobileSlot.innerHTML = `
         <div onclick="window.showProfileModal()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center; cursor:pointer;">
           ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:24px; height:24px; border-radius:50%; margin-bottom: 4px;">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
-          <span>Profile</span>
+          <span>_arte_myth_</span>
         </div>
       `;
     }
@@ -334,11 +335,11 @@ function renderFooter() {
       <div>
         <div class="footer-heading">Builds</div>
         <ul class="footer-links">
-          <li><a href="index.html">All Builds</a></li>
-          <li><a href="index.html?element=Frost">Frost Builds</a></li>
-          <li><a href="index.html?element=Shrapnel">Shrapnel Builds</a></li>
-          <li><a href="index.html?element=Burn">Burn Builds</a></li>
-          <li><a href="index.html?element=Power+Surge">Power Surge</a></li>
+          <li><a href="builds.html">All Builds</a></li>
+          <li><a href="builds.html?element=Frost">Frost Builds</a></li>
+          <li><a href="builds.html?element=Shrapnel">Shrapnel Builds</a></li>
+          <li><a href="builds.html?element=Burn">Burn Builds</a></li>
+          <li><a href="builds.html?element=Power+Surge">Power Surge</a></li>
         </ul>
       </div>
       <div>

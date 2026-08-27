@@ -136,15 +136,15 @@ const BUILDS = [
 
 // --- Element Configuration ---
 const ELEMENTS = {
-  "Frost":            { color: "#e5e5e5", glow: "rgba(255,255,255,0.2)",  gradient: "linear-gradient(135deg, #404040, #e5e5e5)" },
-  "Power Surge":      { color: "#d4d4d4", glow: "rgba(212,212,212,0.2)", gradient: "linear-gradient(135deg, #262626, #d4d4d4)" },
-  "Shrapnel":         { color: "#a3a3a3", glow: "rgba(163,163,163,0.2)",  gradient: "linear-gradient(135deg, #171717, #a3a3a3)" },
-  "Bounce":           { color: "#f5f5f5", glow: "rgba(245,245,245,0.2)", gradient: "linear-gradient(135deg, #525252, #f5f5f5)" },
-  "Burn":             { color: "#737373", glow: "rgba(115,115,115,0.2)",   gradient: "linear-gradient(135deg, #0a0a0a, #737373)" },
-  "Unstable Bomber":  { color: "#a3a3a3", glow: "rgba(163,163,163,0.2)", gradient: "linear-gradient(135deg, #1f1f1f, #a3a3a3)" },
-  "Bullseye":         { color: "#d4d4d4", glow: "rgba(212,212,212,0.2)",  gradient: "linear-gradient(135deg, #262626, #d4d4d4)" },
-  "Fortress Warfare": { color: "#e5e5e5", glow: "rgba(255,255,255,0.2)",  gradient: "linear-gradient(135deg, #525252, #a3a3a3)" },
-  "Fast Gunner":      { color: "#f5f5f5", glow: "rgba(245,245,245,0.2)",  gradient: "linear-gradient(135deg, #737373, #f5f5f5)" }
+  "Frost":            { color: "#00e5ff", glow: "rgba(0, 229, 255, 0.2)",  gradient: "linear-gradient(135deg, #022026, #00e5ff)" },
+  "Power Surge":      { color: "#d946ef", glow: "rgba(217, 70, 239, 0.2)", gradient: "linear-gradient(135deg, #2b0230, #d946ef)" },
+  "Shrapnel":         { color: "#facc15", glow: "rgba(250, 204, 21, 0.2)", gradient: "linear-gradient(135deg, #332900, #facc15)" },
+  "Bounce":           { color: "#4ade80", glow: "rgba(74, 222, 128, 0.2)", gradient: "linear-gradient(135deg, #092e15, #4ade80)" },
+  "Burn":             { color: "#ef4444", glow: "rgba(239, 68, 68, 0.2)",  gradient: "linear-gradient(135deg, #330505, #ef4444)" },
+  "Unstable Bomber":  { color: "#ec4899", glow: "rgba(236, 72, 153, 0.2)", gradient: "linear-gradient(135deg, #33051c, #ec4899)" },
+  "Bullseye":         { color: "#eab308", glow: "rgba(234, 179, 8, 0.2)",  gradient: "linear-gradient(135deg, #332200, #eab308)" },
+  "Fortress Warfare": { color: "#a8a29e", glow: "rgba(168, 162, 158, 0.2)",gradient: "linear-gradient(135deg, #292524, #a8a29e)" },
+  "Fast Gunner":      { color: "#94a3b8", glow: "rgba(148, 163, 184, 0.2)",gradient: "linear-gradient(135deg, #1e293b, #94a3b8)" }
 };
 
 const CATEGORIES = ["All", "Assault Rifles", "SMGs", "Sniper Rifles", "Shotguns", "Bows", "Pistols", "LMGs"];

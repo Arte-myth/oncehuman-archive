@@ -75,13 +75,13 @@ function renderBuilds() {
   if (!grid) return;
 
   const filtered = getFilteredBuilds();
-  countEl.innerHTML = `Showing <strong>${filtered.length}</strong> build${filtered.length !== 1 ? 's' : ''}`;
+  countEl.innerHTML = `<strong>${filtered.length}</strong> SCHEMATICS FOUND`;
 
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div class="no-results">
-        <h3>No builds found</h3>
-        <p>Try a different search or remove filters.</p>
+        <h3>NO SCHEMATICS FOUND</h3>
+        <p>RECALIBRATE SEARCH PARAMETERS.</p>
       </div>`;
     return;
   }
@@ -137,8 +137,14 @@ function applyURLParams() {
   const params = new URLSearchParams(window.location.search);
   const el = params.get('element');
   const cat = params.get('category');
+  const q = params.get('q');
   if (el && FILTER_ELEMENTS.includes(el)) activeElement = el;
   if (cat && CATEGORIES.includes(cat)) activeCategory = cat;
+  if (q) {
+    searchQuery = q.toLowerCase();
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) searchInput.value = q;
+  }
 }
 
 // ---- Main init ----

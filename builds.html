@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Builds — Once Human Build Archive</title>
+  <meta name="description" content="Browse the best Once Human weapon builds. Filter by element, weapon type, and playstyle." />
+  <meta name="keywords" content="Once Human, builds, weapon builds, gear, calibrations, mods" />
+
+  <!-- Favicon emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+</head>
+<body>
+
+<!-- Nav injection slot -->
+<div id="nav-slot"></div>
+
+<!-- ============================================================
+     PAGE HEADER (HOLOGRAPHIC TERMINAL)
+     ============================================================ -->
+<section class="builds-page-header">
+  <div class="container">
+    <div class="builds-page-header-inner">
+      <div>
+        <h1 class="builds-page-title">ARCHIVE<br/>DATABASE</h1>
+        <p class="builds-page-subtitle">SECURE CONNECTION ESTABLISHED. BROWSE ALL COMMUNITY SCHEMATICS.</p>
+      </div>
+      <!-- Search -->
+      <div class="search-wrapper builds-page-search">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search weapon schematics, element protocols…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FILTERS
+     ============================================================ -->
+<section class="filter-section">
+  <div class="container">
+
+    <!-- Element filter -->
+    <div class="filter-group">
+      <span class="filter-label">Filter by Element</span>
+      <div class="chips" id="element-chips">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="filter-group">
+      <span class="filter-label">Weapon Type</span>
+      <div class="chips" id="category-chips">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     BUILDS GRID
+     ============================================================ -->
+<section class="builds-section">
+  <div class="container">
+
+    <div class="builds-header">
+      <div>
+        <div class="builds-count" id="builds-count">INITIALIZING DATABASE…</div>
+      </div>
+      <select class="builds-sort" id="sort-select">
+        <option value="featured">PROTOCOL: FEATURED</option>
+        <option value="name">PROTOCOL: ALPHA–ZULU</option>
+      </select>
+    </div>
+
+    <!-- Build cards injected by JS -->
+    <div class="builds-grid" id="builds-grid">
+      <!-- skeleton placeholders while JS loads -->
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:60%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:40%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:80%;border-radius:6px;"></div>
+        </div>
+      </div>
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:70%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:45%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:75%;border-radius:6px;"></div>
+        </div>
+      </div>
+      <div class="build-card">
+        <div class="card-image-wrap skeleton" style="height:160px;"></div>
+        <div class="card-body" style="gap:12px;">
+          <div class="skeleton" style="height:22px;width:55%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:35%;border-radius:6px;"></div>
+          <div class="skeleton" style="height:14px;width:85%;border-radius:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer injection slot -->
+<div id="footer-slot"></div>
+
+<!-- Supabase SDK (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Scripts -->
+<script src="data/builds.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/home.js"></script>
+
+</body>
+</html>
