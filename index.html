@@ -211,14 +211,26 @@
       if (homeLink) homeLink.classList.add('active');
     }
     
-    // Loop the video back to 0 when it hits 3 seconds
+    // Smooth 3-second loop with fade transition to hide the harsh cut
     const video = document.querySelector('.hero-video');
     if (video) {
+      video.style.transition = 'opacity 0.4s ease-in-out';
+      
       video.addEventListener('timeupdate', () => {
+        // Start fading out slightly before 3s
+        if (video.currentTime >= 2.6 && video.currentTime < 2.9) {
+          video.style.opacity = '0';
+        }
+        
+        // Reset and fade back in
         if (video.currentTime >= 3) {
           video.currentTime = 0;
-          // Ensure it keeps playing just in case
           video.play().catch(e => console.error("Playback failed:", e));
+          
+          // Wait a tiny bit for the frame to buffer, then fade in
+          setTimeout(() => {
+            video.style.opacity = '1';
+          }, 100);
         }
       });
     }
