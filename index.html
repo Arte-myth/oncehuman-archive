@@ -50,7 +50,6 @@
       transform: translate(-50%, -50%) scale(1);
       /* Keeping it cinematic, a bit cooler and darker */
       filter: brightness(0.6) saturate(0.8) contrast(1.15) sepia(0.1) hue-rotate(180deg);
-      animation: cinematicZoom 10s ease-in-out infinite alternate;
     }
 
     /* ── Vignette + bottom fade overlay ── */
@@ -74,11 +73,6 @@
         );
     }
 
-    @keyframes cinematicZoom {
-      from { transform: translate(-50%, -50%) scale(1);    }
-      to   { transform: translate(-50%, -50%) scale(1.05); }
-    }
-
     /* ── Hero Content (Mega Title) ── */
     .mega-hero {
       position: relative;
@@ -97,12 +91,6 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      animation: float 6s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
     }
 
     .mega-title-main {
@@ -223,12 +211,15 @@
       if (homeLink) homeLink.classList.add('active');
     }
     
-    // Force video loop via JS as a fallback if the native loop attribute fails
+    // Loop the video back to 0 when it hits 3 seconds
     const video = document.querySelector('.hero-video');
     if (video) {
-      video.addEventListener('ended', () => {
-        video.currentTime = 0;
-        video.play().catch(e => console.error("Playback failed:", e));
+      video.addEventListener('timeupdate', () => {
+        if (video.currentTime >= 3) {
+          video.currentTime = 0;
+          // Ensure it keeps playing just in case
+          video.play().catch(e => console.error("Playback failed:", e));
+        }
       });
     }
   });
