@@ -395,10 +395,66 @@
 
 /* 3D wrapper */
 #gear-3d-wrapper {
+  position: relative;
+  flex: 1;
+  display: none;
+  width: 100%;
+}
+#gear-loadout-view {
   position: absolute;
   inset: 0;
-  display: none; /* shown by JS in gear section */
+}
+#gear-set-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+#gear-set-view-img {
+  max-width: 90%;
+  max-height: 80%;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Gear Sub Nav */
+.gear-sub-nav {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  background: rgba(10, 10, 12, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 4px;
+  border-radius: 20px;
+  z-index: 50;
+}
+.gear-sub-tab {
   background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.gear-sub-tab:hover {
+  color: #fff;
+}
+.gear-sub-tab.active {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
 }
 
 #gear-canvas {
@@ -541,38 +597,7 @@
   letter-spacing: 0.04em;
 }
 
-/* Gear Set Info Widget */
-.gear-set-widget {
-  position: absolute;
-  bottom: 40px;
-  right: 40px;
-  background: rgba(15, 15, 18, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 30;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  pointer-events: auto;
-}
-
-.gear-set-widget-title {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.gear-set-widget-img {
-  max-width: 240px;
-  height: auto;
-  border-radius: 4px;
-}
+/* Removed old gear set widget */
 
 /* 3D controls */
 .gear-3d-ui {

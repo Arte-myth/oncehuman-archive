@@ -204,12 +204,36 @@
   // BOTTOM NAVIGATION
   // --------------------------------------------------------
   function initBottomNav(build) {
-    var tabs = document.querySelectorAll('.ws-bottom-tab');
-    tabs.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        tabs.forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        showSection(btn.dataset.section, build);
+    var wsTabs = document.querySelectorAll('.ws-bottom-tab');
+    wsTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var section = this.getAttribute('data-section');
+        showSection(section, currentBuild);
+
+        wsTabs.forEach(function (t) { t.classList.remove('active'); });
+        this.classList.add('active');
+      });
+    });
+
+    // Sub-navigation for Gear section
+    var gearSubTabs = document.querySelectorAll('.gear-sub-tab');
+    gearSubTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var view = this.getAttribute('id').replace('btn-gear-', '');
+        
+        gearSubTabs.forEach(function (t) { t.classList.remove('active'); });
+        this.classList.add('active');
+
+        var loadoutView = document.getElementById('gear-loadout-view');
+        var setView = document.getElementById('gear-set-view');
+        
+        if (view === 'loadout') {
+          loadoutView.style.display = 'block';
+          setView.style.display = 'none';
+        } else if (view === 'set') {
+          loadoutView.style.display = 'none';
+          setView.style.display = 'flex';
+        }
       });
     });
   }
@@ -335,12 +359,17 @@ function createWeaponCard(w, label) {
     var html = '';
     var svgHtml = '';
 
-    if (currentBuild && currentBuild.gearPanelImage) {
-      html += 
-        '<div class="gear-set-widget">' +
-          '<div class="gear-set-widget-title">GEAR SET</div>' +
-          '<img src="' + currentBuild.gearPanelImage + '" class="gear-set-widget-img">' +
-        '</div>';
+    // Handle the gear set image for the new sub-view
+    var gearSetImg = document.getElementById('gear-set-view-img');
+    var btnGearSet = document.getElementById('btn-gear-set');
+    if (gearSetImg && btnGearSet) {
+      if (currentBuild && currentBuild.gearPanelImage) {
+        gearSetImg.src = currentBuild.gearPanelImage;
+        btnGearSet.style.display = 'inline-block';
+      } else {
+        gearSetImg.src = '';
+        btnGearSet.style.display = 'none';
+      }
     }
 
     annotationsData.forEach(function (ann) {
