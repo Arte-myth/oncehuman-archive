@@ -4,103 +4,104 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Build — Once Human Archive</title>
-  <meta name="description" content="Detailed weapon build guide for Once Human. Gear, calibrations, food buffs, cradle overrides and more." />
+  <meta name="description" content="Detailed weapon build guide for Once Human. Gear, calibrations, deviation, cradle overrides and more." />
 
-  <!-- Favicon emoji -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
 
-  <!-- Stylesheets -->
   <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <link rel="stylesheet" href="css/build.css" />
+  <link rel="stylesheet" href="css/build-workspace.css" />
   <link rel="stylesheet" href="css/footer.css" />
-
-  <!-- Extra tweaks for build page layout -->
-  <style>
-    body { padding-top: 0; }
-
-    /* Override home card for related section */
-    .card-image-wrap { position: relative; }
-    .card-weapon-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
-  </style>
 </head>
-<body>
+<body class="build-page-body">
 
 <!-- Nav injection slot -->
 <div id="nav-slot"></div>
 
-<!-- Hero slot -->
-<div id="build-hero-slot"></div>
+<!-- Build workspace shell -->
+<div id="build-shell">
 
-<!-- ============================================================
-     BUILD CONTENT
-     ============================================================ -->
-<div class="build-page">
-  <div class="container">
-    <div class="build-layout">
+  <!-- Build Identity Bar -->
+  <div class="build-id-bar" id="build-id-bar">
+    <div class="build-id-skeleton">
+      <div class="skeleton" style="height:14px;width:200px;border-radius:4px;"></div>
+      <div class="skeleton" style="height:22px;width:280px;border-radius:4px;margin-top:8px;"></div>
+    </div>
+  </div>
 
-      <!-- Main content -->
-      <div id="build-main-content">
-        <!-- Injected by build.js -->
-        <div style="display:flex; flex-direction:column; gap: 2rem; padding: 2rem 0;">
-          <div class="skeleton" style="height: 200px; border-radius: 14px;"></div>
-          <div class="skeleton" style="height: 300px; border-radius: 14px;"></div>
-          <div class="skeleton" style="height: 150px; border-radius: 14px;"></div>
+  <!-- Section Tabs -->
+  <nav class="ws-tabs" id="ws-tabs">
+    <div class="ws-tabs-inner">
+      <button class="ws-tab active" data-section="overview">Overview</button>
+      <button class="ws-tab" data-section="weapons">Weapons</button>
+      <button class="ws-tab" data-section="gear">Gear</button>
+      <button class="ws-tab" data-section="deviation">Deviation</button>
+      <button class="ws-tab" data-section="cradle">Cradle</button>
+      <button class="ws-tab" data-section="food">Food</button>
+      <button class="ws-tab" data-section="notes">Notes</button>
+    </div>
+  </nav>
+
+  <!-- Main workspace: left / center / right -->
+  <div class="ws-layout" id="ws-layout">
+
+    <!-- Left panel -->
+    <div class="ws-panel ws-left" id="ws-left"></div>
+
+    <!-- Center panel -->
+    <div class="ws-panel ws-center" id="ws-center">
+
+      <!-- 3D Gear viewer (shown only in Gear section) -->
+      <div id="gear-3d-wrapper">
+        <canvas id="gear-canvas"></canvas>
+        <div class="gear-loading" id="gear-loading">
+          <div class="gear-loading-ring"></div>
+          <div class="gear-loading-text" id="gear-loading-text">Loading model…</div>
+        </div>
+        <div class="gear-3d-ui">
+          <button class="gear-ctrl-btn" id="gear-reset-cam" title="Reset camera view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+        <div class="gear-3d-hint-overlay" id="gear-3d-hint">
+          <span>Drag to rotate · Scroll to zoom · Click to inspect</span>
         </div>
       </div>
 
-      <!-- Sidebar -->
-      <aside class="build-sidebar">
-
-        <!-- Admin / Owner Actions -->
-        <div id="admin-actions-slot"></div>
-
-        <!-- Build Info -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">
-            Build Info
-          </div>
-          <div class="sidebar-card-body" id="sidebar-stats">
-            <div class="skeleton" style="height:120px; border-radius:8px;"></div>
-          </div>
-        </div>
-
-        <!-- Table of Contents -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">
-            Contents
-          </div>
-          <div class="sidebar-card-body" id="build-toc">
-            <div class="skeleton" style="height:180px; border-radius:8px;"></div>
-          </div>
-        </div>
-
-
-        <!-- Back button -->
-        <a href="index.html" class="btn btn-ghost" style="justify-content:center; width:100%; text-decoration:none;">
-          Back to Archive
-        </a>
-
-      </aside>
+      <!-- Regular content (all non-Gear sections) -->
+      <div id="ws-center-content"></div>
 
     </div>
-  </div>
-</div>
 
-<!-- Related builds slot -->
+    <!-- Right panel -->
+    <div class="ws-panel ws-right" id="ws-right"></div>
+
+  </div><!-- /ws-layout -->
+
+</div><!-- /build-shell -->
+
+<!-- Admin actions (shown when user owns the build) -->
+<div id="admin-actions-slot"></div>
+
+<!-- Related builds -->
 <div id="related-slot"></div>
 
-<!-- Footer injection slot -->
+<!-- Footer -->
 <div id="footer-slot"></div>
 
-<!-- Supabase SDK (CDN) -->
+<!-- Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- Scripts -->
+<!-- Data & shared utils -->
 <script src="data/builds.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/home.js"></script>
+
+<!-- Guard: tell build.js not to init (workspace handles it) -->
+<script>window.WORKSPACE_MODE = true;</script>
 <script src="js/build.js"></script>
+
+<!-- New workspace controller -->
+<script src="js/build-workspace.js"></script>
 
 </body>
 </html>

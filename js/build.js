@@ -516,6 +516,9 @@ window.deleteBuild = async function (buildId) {
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', async function () {
+  // Workspace controller (build-workspace.js) handles init when WORKSPACE_MODE is set
+  if (window.WORKSPACE_MODE) return;
+
   var navSlot = document.getElementById('nav-slot');
   var footSlot = document.getElementById('footer-slot');
   if (navSlot) {
