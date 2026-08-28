@@ -220,21 +220,26 @@
       gearSetName = 'Custom Set';
     }
 
+    var wPrimary = build.primaryWeapon || {};
+    var wSecondary = build.secondaryWeapon || {};
+    var pName = wPrimary.name || 'Unknown Weapon';
+    var sName = wSecondary.name || 'Unknown Weapon';
+
     left.innerHTML =
       '<div class="overview-nav">' +
         '<div class="ws-panel-title">Loadout</div>' +
-        navItem('⚔', 'Primary Weapon', build.primaryWeapon.name, 'weapons') +
-        navItem('🔫', 'Secondary Weapon', build.secondaryWeapon.name, 'weapons') +
+        navItem('⚔', 'Primary Weapon', pName, 'weapons') +
+        navItem('🔫', 'Secondary Weapon', sName, 'weapons') +
         navItem('🦺', 'Gear Set', gearSetName, 'gear') +
-        navItem('🦋', 'Deviation', build.deviation.name, 'deviation') +
+        navItem('🦋', 'Deviation', (build.deviation ? build.deviation.name : 'None'), 'deviation') +
         (build.cradleNodes ? navItem('⬡', 'Cradle Nodes', build.cradleNodes, 'cradle') : '') +
       '</div>';
 
     var weaponImgHtml = '';
-    if (build.primaryWeapon.image) {
+    if (wPrimary.image) {
       weaponImgHtml =
         '<div class="ov-weapon-img-wrap">' +
-          '<img src="' + build.primaryWeapon.image + '" alt="' + build.primaryWeapon.name + '"' +
+          '<img src="' + wPrimary.image + '" alt="' + pName + '"' +
           ' class="ov-weapon-img" onerror="this.parentElement.style.display=\'none\'">' +
         '</div>';
     }
@@ -256,9 +261,9 @@
           weaponImgHtml +
           '<div class="ov-weapon-meta">' +
             '<div class="ov-meta-label">Primary Weapon</div>' +
-            '<div class="ov-meta-name">' + build.primaryWeapon.name + '</div>' +
-            '<div class="ov-meta-detail">' + build.primaryWeapon.calibration +
-              ' · ' + build.primaryWeapon.attribute + '</div>' +
+            '<div class="ov-meta-name">' + pName + '</div>' +
+            '<div class="ov-meta-detail">' + (wPrimary.calibration || '—') +
+              ' · ' + (wPrimary.attribute || '—') + '</div>' +
           '</div>' +
         '</div>' +
         skinBonusHtml +
@@ -323,18 +328,21 @@
   // WEAPONS
   // --------------------------------------------------------
   function renderWeapons(build, left, center, right) {
+    var wPrimary = build.primaryWeapon || {};
+    var wSecondary = build.secondaryWeapon || {};
+    
     left.innerHTML =
       '<div class="weapon-selector">' +
         '<div class="ws-panel-title">Weapons</div>' +
         '<button class="weapon-sel-btn ' + (selectedWeapon === 'primary' ? 'active' : '') +
           '" data-weapon="primary">' +
           '<span class="weapon-sel-label">Primary</span>' +
-          '<span class="weapon-sel-name">' + build.primaryWeapon.name + '</span>' +
+          '<span class="weapon-sel-name">' + (wPrimary.name || '—') + '</span>' +
         '</button>' +
         '<button class="weapon-sel-btn ' + (selectedWeapon === 'secondary' ? 'active' : '') +
           '" data-weapon="secondary">' +
           '<span class="weapon-sel-label">Secondary</span>' +
-          '<span class="weapon-sel-name">' + build.secondaryWeapon.name + '</span>' +
+          '<span class="weapon-sel-name">' + (wSecondary.name || '—') + '</span>' +
         '</button>' +
       '</div>';
 
@@ -345,18 +353,19 @@
           b.classList.remove('active');
         });
         btn.classList.add('active');
-        var w = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
+        var w = selectedWeapon === 'primary' ? wPrimary : wSecondary;
         updateWeaponCenter(w, center);
         updateWeaponRight(w, right);
       });
     });
 
-    var initial = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
+    var initial = selectedWeapon === 'primary' ? wPrimary : wSecondary;
     updateWeaponCenter(initial, center);
     updateWeaponRight(initial, right);
   }
 
   function updateWeaponCenter(weapon, center) {
+    weapon = weapon || {};
     if (weapon.image) {
       center.innerHTML =
         '<div class="weapon-center">' +
@@ -371,6 +380,7 @@
   }
 
   function updateWeaponRight(weapon, right) {
+    weapon = weapon || {};
     var modHtml;
     if (weapon.modImage) {
       modHtml = '<div class="wdp-mod">' +
@@ -384,14 +394,14 @@
 
     right.innerHTML =
       '<div class="weapon-detail-panel">' +
-        '<div class="wdp-name">' + weapon.name + '</div>' +
+        '<div class="wdp-name">' + (weapon.name || 'Unknown') + '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Calibration</div>' +
-          '<div class="wdp-field-value">' + weapon.calibration + '</div>' +
+          '<div class="wdp-field-value">' + (weapon.calibration || '—') + '</div>' +
         '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Attribute</div>' +
-          '<div class="wdp-field-value">' + weapon.attribute + '</div>' +
+          '<div class="wdp-field-value">' + (weapon.attribute || '—') + '</div>' +
         '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Weapon Mod</div>' +
@@ -533,10 +543,10 @@
     if (!wrapper || !canvas) return;
 
     try {
-      // Dynamic imports — keeps this a regular script while using ESM Three.js
-      THREE = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'));
-      var GLTFLoaderMod   = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-      var OrbitControlsMod= await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+      // Dynamic imports — keeps this a regular script while using ESM Three.js via import maps
+      THREE = await import('three');
+      var GLTFLoaderMod   = await import('three/addons/loaders/GLTFLoader.js');
+      var OrbitControlsMod= await import('three/addons/controls/OrbitControls.js');
       var GLTFLoader    = GLTFLoaderMod.GLTFLoader;
       var OrbitControls = OrbitControlsMod.OrbitControls;
 
@@ -810,12 +820,12 @@
   // DEVIATION
   // --------------------------------------------------------
   function renderDeviation(build, left, center, right) {
-    var dev = build.deviation;
+    var dev = build.deviation || { name: 'None', image: null, traitsImage: null, description: '', recommendedTrait: '', traitDesc: '' };
 
     left.innerHTML =
       '<div class="dev-left">' +
         '<div class="ws-panel-title">Deviation</div>' +
-        '<div class="dev-name-large">' + dev.name + '</div>' +
+        '<div class="dev-name-large">' + (dev.name || 'None') + '</div>' +
       '</div>';
 
     var mainImg = dev.image
@@ -914,7 +924,16 @@
   // NOTES
   // --------------------------------------------------------
   function renderNotes(build, left, center, right) {
-    var notesHtml = build.notes.map(function (n, i) {
+    var notes = build.notes || [];
+    if (!notes.length || (notes.length === 1 && !notes[0])) {
+      center.innerHTML = '<div class="no-data-center">No build notes specified.</div>';
+      left.innerHTML  = '';
+      right.innerHTML = '';
+      return;
+    }
+    
+    var notesHtml = notes.map(function (n, i) {
+      if (!n) return '';
       return '<div class="note-item-ws">' +
         '<span class="note-num">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="note-text-ws">' + n + '</span>' +
