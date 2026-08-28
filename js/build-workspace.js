@@ -421,7 +421,7 @@ function createWeaponCard(w, label) {
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0, 1.15, 3.0); // Raised slightly and pulled back to reveal boots
+      threeCamera.position.set(0, 0.85, 3.0); // Panned down to shift character up, fully exposing boots
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
@@ -438,7 +438,7 @@ function createWeaponCard(w, label) {
       rim.position.set(0, 3, -5);
       threeScene.add(rim);
 
-      threeCamera.lookAt(0, 1.15, 0);
+      threeCamera.lookAt(0, 0.85, 0);
 
       // Manual Turntable Controls (Rotate model instead of camera)
       var isDragging = false;
