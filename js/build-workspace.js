@@ -220,26 +220,21 @@
       gearSetName = 'Custom Set';
     }
 
-    var wPrimary = build.primaryWeapon || {};
-    var wSecondary = build.secondaryWeapon || {};
-    var pName = wPrimary.name || 'Unknown Weapon';
-    var sName = wSecondary.name || 'Unknown Weapon';
-
     left.innerHTML =
       '<div class="overview-nav">' +
         '<div class="ws-panel-title">Loadout</div>' +
-        navItem('⚔', 'Primary Weapon', pName, 'weapons') +
-        navItem('🔫', 'Secondary Weapon', sName, 'weapons') +
+        navItem('⚔', 'Primary Weapon', build.primaryWeapon.name, 'weapons') +
+        navItem('🔫', 'Secondary Weapon', build.secondaryWeapon.name, 'weapons') +
         navItem('🦺', 'Gear Set', gearSetName, 'gear') +
-        navItem('🦋', 'Deviation', (build.deviation ? build.deviation.name : 'None'), 'deviation') +
+        navItem('🦋', 'Deviation', build.deviation.name, 'deviation') +
         (build.cradleNodes ? navItem('⬡', 'Cradle Nodes', build.cradleNodes, 'cradle') : '') +
       '</div>';
 
     var weaponImgHtml = '';
-    if (wPrimary.image) {
+    if (build.primaryWeapon.image) {
       weaponImgHtml =
         '<div class="ov-weapon-img-wrap">' +
-          '<img src="' + wPrimary.image + '" alt="' + pName + '"' +
+          '<img src="' + build.primaryWeapon.image + '" alt="' + build.primaryWeapon.name + '"' +
           ' class="ov-weapon-img" onerror="this.parentElement.style.display=\'none\'">' +
         '</div>';
     }
@@ -261,9 +256,9 @@
           weaponImgHtml +
           '<div class="ov-weapon-meta">' +
             '<div class="ov-meta-label">Primary Weapon</div>' +
-            '<div class="ov-meta-name">' + pName + '</div>' +
-            '<div class="ov-meta-detail">' + (wPrimary.calibration || '—') +
-              ' · ' + (wPrimary.attribute || '—') + '</div>' +
+            '<div class="ov-meta-name">' + build.primaryWeapon.name + '</div>' +
+            '<div class="ov-meta-detail">' + build.primaryWeapon.calibration +
+              ' · ' + build.primaryWeapon.attribute + '</div>' +
           '</div>' +
         '</div>' +
         skinBonusHtml +
@@ -328,21 +323,18 @@
   // WEAPONS
   // --------------------------------------------------------
   function renderWeapons(build, left, center, right) {
-    var wPrimary = build.primaryWeapon || {};
-    var wSecondary = build.secondaryWeapon || {};
-    
     left.innerHTML =
       '<div class="weapon-selector">' +
         '<div class="ws-panel-title">Weapons</div>' +
         '<button class="weapon-sel-btn ' + (selectedWeapon === 'primary' ? 'active' : '') +
           '" data-weapon="primary">' +
           '<span class="weapon-sel-label">Primary</span>' +
-          '<span class="weapon-sel-name">' + (wPrimary.name || '—') + '</span>' +
+          '<span class="weapon-sel-name">' + build.primaryWeapon.name + '</span>' +
         '</button>' +
         '<button class="weapon-sel-btn ' + (selectedWeapon === 'secondary' ? 'active' : '') +
           '" data-weapon="secondary">' +
           '<span class="weapon-sel-label">Secondary</span>' +
-          '<span class="weapon-sel-name">' + (wSecondary.name || '—') + '</span>' +
+          '<span class="weapon-sel-name">' + build.secondaryWeapon.name + '</span>' +
         '</button>' +
       '</div>';
 
@@ -353,19 +345,18 @@
           b.classList.remove('active');
         });
         btn.classList.add('active');
-        var w = selectedWeapon === 'primary' ? wPrimary : wSecondary;
+        var w = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
         updateWeaponCenter(w, center);
         updateWeaponRight(w, right);
       });
     });
 
-    var initial = selectedWeapon === 'primary' ? wPrimary : wSecondary;
+    var initial = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
     updateWeaponCenter(initial, center);
     updateWeaponRight(initial, right);
   }
 
   function updateWeaponCenter(weapon, center) {
-    weapon = weapon || {};
     if (weapon.image) {
       center.innerHTML =
         '<div class="weapon-center">' +
@@ -380,7 +371,6 @@
   }
 
   function updateWeaponRight(weapon, right) {
-    weapon = weapon || {};
     var modHtml;
     if (weapon.modImage) {
       modHtml = '<div class="wdp-mod">' +
@@ -394,14 +384,14 @@
 
     right.innerHTML =
       '<div class="weapon-detail-panel">' +
-        '<div class="wdp-name">' + (weapon.name || 'Unknown') + '</div>' +
+        '<div class="wdp-name">' + weapon.name + '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Calibration</div>' +
-          '<div class="wdp-field-value">' + (weapon.calibration || '—') + '</div>' +
+          '<div class="wdp-field-value">' + weapon.calibration + '</div>' +
         '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Attribute</div>' +
-          '<div class="wdp-field-value">' + (weapon.attribute || '—') + '</div>' +
+          '<div class="wdp-field-value">' + weapon.attribute + '</div>' +
         '</div>' +
         '<div class="wdp-field">' +
           '<div class="wdp-field-label">Weapon Mod</div>' +
@@ -418,57 +408,69 @@
     gear3dWrapper.style.display = 'block';
     centerContent.style.display = 'none';
 
-    // In HUD mode, the center panel takes full width. We clear the old left/right content.
-    left.innerHTML = '';
-    right.innerHTML = '';
-
     var slots = build.gear || [];
-    
-    // Create the HUD overlay container if it doesn't exist
-    var overlay = document.getElementById('gear-hud-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'gear-hud-overlay';
-      overlay.className = 'gear-hud-overlay';
-      gear3dWrapper.appendChild(overlay);
+
+    // Build left panel (slot buttons)
+    var slotsHtml = '<div class="gear-slots-panel"><div class="ws-panel-title">Equipment</div>';
+    slots.forEach(function (g) {
+      var isActive = selectedSlot === g.slot;
+      slotsHtml +=
+        '<button class="gear-slot-btn' + (isActive ? ' active' : '') +
+        '" data-slot="' + g.slot + '">' +
+          '<span class="gear-slot-icon">' + (g.icon || '') + '</span>' +
+          '<div class="gear-slot-info">' +
+            '<span class="gear-slot-name">' + g.slot + '</span>' +
+            '<span class="gear-slot-item">' + (g.name || g.slot) + '</span>' +
+          '</div>' +
+        '</button>';
+    });
+    slotsHtml += '<div class="gear-3d-hint">Click a slot or the model to inspect</div></div>';
+    left.innerHTML = slotsHtml;
+
+    // Right: empty until slot selected
+    renderGearRightEmpty(right);
+
+    // If a slot was already selected, reselect it
+    if (selectedSlot) {
+      var prevItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
+      if (prevItem) {
+        renderGearRight(prevItem, right);
+        var activeBtn = left.querySelector('[data-slot="' + selectedSlot + '"]');
+        if (activeBtn) activeBtn.classList.add('active');
+      }
     }
 
-    var svgNS = "http://www.w3.org/2000/svg";
-    var overlayHtml = '<svg class="hud-svg" id="hud-svg"></svg>';
-    
-    var slotOrder = ['Helmet', 'Mask', 'Chest', 'Gloves', 'Pants', 'Boots'];
-    slotOrder.forEach(function(slotName) {
-      var gearItem = slots.find(function(g) { return g.slot === slotName; }) || { slot: slotName };
-      
-      var modHtml = '';
-      if (gearItem.modImage) {
-        modHtml = '<div class="hud-info-mod"><img src="' + gearItem.modImage + '" onerror="this.style.display=\'none\'"><span>' + gearItem.mod + '</span></div>';
-      } else {
-        modHtml = '<div class="hud-info-mod"><span>' + (gearItem.mod || '—') + '</span></div>';
-      }
-      
-      var skinHtml = gearItem.skin ? '<div class="hud-info-skin">Skin: <span>' + gearItem.skin + '</span></div>' : '';
-      var side = (slotName === 'Mask' || slotName === 'Pants' || slotName === 'Boots') ? 'right' : 'left';
-      
-      overlayHtml += 
-        '<div class="hud-info" id="info-' + slotName + '" data-slot="' + slotName + '" data-side="' + side + '">' +
-          '<div class="hud-info-title">' + slotName + '</div>' +
-          '<div class="hud-info-name">' + (gearItem.name || 'Unknown') + '</div>' +
-          modHtml +
-          skinHtml +
-        '</div>';
+    // Slot click handlers
+    left.querySelectorAll('.gear-slot-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        selectedSlot = btn.dataset.slot;
+        var gearItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
+        if (gearItem) renderGearRight(gearItem, right);
+        highlightMeshes(selectedSlot);
+        animCameraToSlot(selectedSlot);
+        // Hide hint after first interaction
+        var hint = document.getElementById('gear-3d-hint');
+        if (hint) hint.classList.add('hidden');
+      });
     });
-    
-    overlay.innerHTML = overlayHtml;
-    
-    // Create SVG lines dynamically
-    var svg = overlay.querySelector('#hud-svg');
-    slotOrder.forEach(function(slotName) {
-      var path = document.createElementNS(svgNS, 'path');
-      path.setAttribute('id', 'line-' + slotName);
-      path.setAttribute('class', 'hud-line');
-      svg.appendChild(path);
-    });
+
+    // Reset camera button
+    var resetBtn = document.getElementById('gear-reset-cam');
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        triggerCameraAnim(SLOT_CAM.default);
+        clearHighlights();
+        selectedSlot = null;
+        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
+          b.classList.remove('active');
+        });
+        renderGearRightEmpty(right);
+      };
+    }
 
     // Init Three.js viewer
     if (!threeRenderer) {
@@ -477,11 +479,47 @@
   }
 
   function renderGearRightEmpty(right) {
-    // Deprecated in HUD mode
+    right.innerHTML =
+      '<div class="gear-info-panel gear-info-panel--empty">' +
+        '<div class="ws-panel-title">Equipment Details</div>' +
+        '<p class="gear-hint-text">Select a slot on the left or click the model to inspect</p>' +
+      '</div>';
   }
 
   function renderGearRight(g, right) {
-    // Deprecated in HUD mode
+    var modHtml;
+    if (g.modImage) {
+      modHtml = '<div class="gi-mod">' +
+        '<img src="' + g.modImage + '" alt="' + g.mod + '" class="gi-mod-img"' +
+        ' onerror="this.style.display=\'none\'">' +
+        '<span class="gi-mod-name">' + g.mod + '</span>' +
+      '</div>';
+    } else {
+      modHtml = '<div class="gi-value">' + (g.mod || '—') + '</div>';
+    }
+
+    var bossHtml = '';
+    if (g.bossmod) {
+      var bossModImg = g.bossmodImage
+        ? '<div class="gi-mod"><img src="' + g.bossmodImage + '" alt="' + g.bossmod + '" class="gi-mod-img"' +
+          ' onerror="this.style.display=\'none\'"><span class="gi-mod-name">' + g.bossmod + '</span></div>'
+        : '<div class="gi-value">' + g.bossmod + '</div>';
+      bossHtml =
+        '<div class="gi-section gi-section--boss">' +
+          '<div class="gi-section-label">Boss Swap</div>' +
+          bossModImg +
+        '</div>';
+    }
+
+    right.innerHTML =
+      '<div class="gear-info-panel">' +
+        '<div class="ws-panel-title">' + g.slot + '</div>' +
+        '<div class="gi-name">' + (g.name || g.slot + ' piece') + '</div>' +
+        '<div class="gi-section"><div class="gi-section-label">Mod</div>' + modHtml + '</div>' +
+        (g.skin ? '<div class="gi-section"><div class="gi-section-label">Skin</div>' +
+          '<div class="gi-value">' + g.skin + '</div></div>' : '') +
+        bossHtml +
+      '</div>';
   }
 
   // --------------------------------------------------------
@@ -495,10 +533,10 @@
     if (!wrapper || !canvas) return;
 
     try {
-      // Dynamic imports — keeps this a regular script while using ESM Three.js via import maps
-      THREE = await import('three');
-      var GLTFLoaderMod   = await import('three/addons/loaders/GLTFLoader.js');
-      var OrbitControlsMod= await import('three/addons/controls/OrbitControls.js');
+      // Dynamic imports — keeps this a regular script while using ESM Three.js
+      THREE = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'));
+      var GLTFLoaderMod   = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      var OrbitControlsMod= await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
       var GLTFLoader    = GLTFLoaderMod.GLTFLoader;
       var OrbitControls = OrbitControlsMod.OrbitControls;
 
@@ -516,13 +554,12 @@
 
       // --- Scene ---
       threeScene = new THREE.Scene();
-      // Transparent background for immersion
-      // No threeScene.background, alpha is true on renderer.
+      // Subtle gradient fog-like fade at the bottom
+      threeScene.background = new THREE.Color(0x060608);
 
       // --- Camera ---
       threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.05, 60);
-      // Pushing the camera close to make the character a massive hero element
-      threeCamera.position.set(0, 0.9, 1.8);
+      threeCamera.position.set(0, 0.9, 3.0);
       threeCamera.lookAt(0, 0.9, 0);
 
       // --- Lights ---
@@ -544,15 +581,22 @@
       rim.position.set(0, 3, -4);
       threeScene.add(rim);
 
-      // --- Controls (HUD Mode Constraints) ---
+      // Floor plane for shadow
+      var floorGeo  = new THREE.PlaneGeometry(8, 8);
+      var floorMat  = new THREE.ShadowMaterial({ opacity: 0.35 });
+      var floor     = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.01;
+      floor.receiveShadow = true;
+      threeScene.add(floor);
+
+      // --- Controls ---
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
       threeControls.enableDamping    = true;
       threeControls.dampingFactor    = 0.07;
-      threeControls.enablePan        = false;
-      threeControls.enableZoom       = false; // Lock zoom for pure horizontal inspect
-      // Lock vertical rotation
-      threeControls.minPolarAngle    = Math.PI / 2.05;
-      threeControls.maxPolarAngle    = Math.PI / 2.05;
+      threeControls.minDistance      = 0.6;
+      threeControls.maxDistance      = 5.5;
+      threeControls.maxPolarAngle    = Math.PI * 0.88;
       threeControls.target.set(0, 0.9, 0);
       threeControls.update();
 
@@ -605,8 +649,8 @@
             highlightMeshes(selectedSlot);
           }
 
-          // Raycasting for click-on-model interaction disabled in HUD mode
-          // setupRaycasting(build);
+          // Raycasting for click-on-model interaction
+          setupRaycasting(build);
         },
         function (progress) {
           if (loadText && progress.total > 0) {
@@ -640,68 +684,6 @@
             cameraTargetPos  = null;
             cameraTargetLook = null;
           }
-        }
-
-        // HUD 3D-to-2D Projection
-        var hudOverlay = document.getElementById('gear-hud-overlay');
-        if (hudOverlay && wrapper) {
-          var hw = wrapper.clientWidth / 2;
-          var hh = wrapper.clientHeight / 2;
-          var slots = ['Helmet', 'Mask', 'Chest', 'Gloves', 'Pants', 'Boots'];
-          
-          slots.forEach(function(slot) {
-            if (SLOT_CAM[slot]) {
-              // Convert the predefined center 'look' target into a Vector3
-              var p = SLOT_CAM[slot].look;
-              var pos3d = new THREE.Vector3(p[0], p[1], p[2]);
-              
-              // Project world space -> NDC space -> Screen space
-              pos3d.project(threeCamera);
-              var sx = (pos3d.x * hw) + hw;
-              var sy = -(pos3d.y * hh) + hh;
-              
-              // Always draw the wire connecting character to info panel
-              var line = document.getElementById('line-' + slot);
-              var info = document.getElementById('info-' + slot);
-              if (line && info) {
-                var infoRect = info.getBoundingClientRect();
-                
-                // If info panel is not laid out yet, skip drawing
-                if (infoRect.width === 0) return;
-                
-                var isRight = (slot === 'Mask' || slot === 'Pants' || slot === 'Boots');
-                
-                // Define short offsets to tightly cluster the text around the body parts
-                var PANEL_OFFSETS = {
-                  Helmet: { dx: -140, dy: -60 },
-                  Mask:   { dx: 40,   dy: -40 },
-                  Chest:  { dx: -180, dy: 10 },
-                  Gloves: { dx: -140, dy: 80 },
-                  Pants:  { dx: 60,   dy: 50 },
-                  Boots:  { dx: 70,   dy: 130 }
-                };
-                
-                var offset = PANEL_OFFSETS[slot] || { dx: 100, dy: 0 };
-                
-                // Position relative to the 2D projected body part
-                var infoLeft = sx + offset.dx;
-                var infoTop = sy + offset.dy;
-                
-                if (isRight) {
-                  infoLeft -= infoRect.width; // For right-aligned text, the offset pushes the right edge
-                }
-                
-                info.style.left = infoLeft + 'px';
-                info.style.top = infoTop + 'px';
-                
-                // Line goes from body part to the nearest edge of the info block
-                var targetX = isRight ? infoLeft : (infoLeft + infoRect.width);
-                var targetY = infoTop + (infoRect.height / 2);
-                
-                line.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + targetX + ' ' + targetY);
-              }
-            }
-          });
         }
 
         threeControls.update();
@@ -828,12 +810,12 @@
   // DEVIATION
   // --------------------------------------------------------
   function renderDeviation(build, left, center, right) {
-    var dev = build.deviation || { name: 'None', image: null, traitsImage: null, description: '', recommendedTrait: '', traitDesc: '' };
+    var dev = build.deviation;
 
     left.innerHTML =
       '<div class="dev-left">' +
         '<div class="ws-panel-title">Deviation</div>' +
-        '<div class="dev-name-large">' + (dev.name || 'None') + '</div>' +
+        '<div class="dev-name-large">' + dev.name + '</div>' +
       '</div>';
 
     var mainImg = dev.image
@@ -932,16 +914,7 @@
   // NOTES
   // --------------------------------------------------------
   function renderNotes(build, left, center, right) {
-    var notes = build.notes || [];
-    if (!notes.length || (notes.length === 1 && !notes[0])) {
-      center.innerHTML = '<div class="no-data-center">No build notes specified.</div>';
-      left.innerHTML  = '';
-      right.innerHTML = '';
-      return;
-    }
-    
-    var notesHtml = notes.map(function (n, i) {
-      if (!n) return '';
+    var notesHtml = build.notes.map(function (n, i) {
       return '<div class="note-item-ws">' +
         '<span class="note-num">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="note-text-ws">' + n + '</span>' +

@@ -76,7 +76,6 @@ window.fetchCommunityBuilds = async function() {
     if (data && data.length > 0) {
       const fetchedBuilds = data.map(row => {
         let b = row.build_json;
-        b.id = row.id;           // Fix: Attach DB id so we can route to this build
         b.user_id = row.user_id; // Attach DB user_id to the JSON object in memory
         return b;
       });
