@@ -342,16 +342,33 @@ function createWeaponCard(w, label) {
     var html = '';
     var svgHtml = '';
 
-    // Handle the gear set image for the new sub-view
     var gearSetImg = document.getElementById('gear-set-view-img');
     var btnGearSet = document.getElementById('btn-gear-set');
+    var gearSetBonuses = document.getElementById('gear-set-bonuses');
+    
     if (gearSetImg && btnGearSet) {
       if (currentBuild && currentBuild.gearPanelImage) {
         gearSetImg.src = currentBuild.gearPanelImage;
         btnGearSet.style.display = 'inline-block';
+        
+        // Render gears used (set bonuses / key gear)
+        if (gearSetBonuses && currentBuild.gearsUsed && currentBuild.gearsUsed.length > 0) {
+          var bonusHtml = '';
+          currentBuild.gearsUsed.forEach(function(g) {
+            var dot = g.keyGear ? '<span style="color:var(--accent-amber);">✦</span>' : '<span style="color:var(--accent-blue);">▪</span>';
+            var cl = g.keyGear ? 'gear-set-bonus-item key-gear' : 'gear-set-bonus-item';
+            bonusHtml += '<div class="' + cl + '">' + dot + ' ' + g.text + '</div>';
+          });
+          gearSetBonuses.innerHTML = bonusHtml;
+          gearSetBonuses.style.display = 'flex';
+        } else if (gearSetBonuses) {
+          gearSetBonuses.style.display = 'none';
+        }
+        
       } else {
         gearSetImg.src = '';
         btnGearSet.style.display = 'none';
+        if (gearSetBonuses) gearSetBonuses.style.display = 'none';
       }
     }
 

@@ -48,12 +48,17 @@
         
         <!-- Sub-navigation -->
         <div class="gear-sub-nav" id="gear-sub-nav">
-          <button class="gear-sub-tab active" id="btn-gear-loadout">3D Loadout</button>
-          <button class="gear-sub-tab" id="btn-gear-set">Gear Set Overview</button>
+          <button class="gear-sub-tab active" id="btn-gear-set">Gear Set Overview</button>
+          <button class="gear-sub-tab" id="btn-gear-loadout">Mods and Hides</button>
         </div>
 
-        <!-- View 1: Loadout -->
-        <div id="gear-loadout-view">
+        <!-- View 1: Gear Set -->
+        <div id="gear-set-view" style="display:flex;">
+          <img id="gear-set-view-img" src="" alt="Gear Set Details" />
+        </div>
+
+        <!-- View 2: Loadout -->
+        <div id="gear-loadout-view" style="display:none;">
           <canvas id="gear-canvas"></canvas>
           <svg id="gear-svg-overlay" class="gear-svg-overlay"></svg>
           <div id="gear-annotations" class="gear-annotations"></div>
@@ -62,11 +67,6 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </button>
           </div>
-        </div>
-
-        <!-- View 2: Gear Set -->
-        <div id="gear-set-view" style="display:none;">
-          <img id="gear-set-view-img" src="" alt="Gear Set Details" />
         </div>
 
         <div class="gear-loading" id="gear-loading">
