@@ -95,12 +95,8 @@ function buildElementChips() {
   const wrap = document.getElementById('element-chips');
   if (!wrap) return;
   wrap.innerHTML = FILTER_ELEMENTS.map(el => {
-    const conf = el === 'All' ? null : getElement(el);
-    const style = conf
-      ? `style="background: ${conf.glow}; border-color: ${conf.color}40; color: ${conf.color};"`
-      : '';
     return `<span class="chip element-chip ${el === activeElement ? 'active' : ''}" 
-                  data-element="${el}" ${style}>${el}</span>`;
+                  data-element="${el}">${el}</span>`;
   }).join('');
 
   wrap.querySelectorAll('.chip').forEach(chip => {
