@@ -100,7 +100,11 @@ let currentBuild = {
   buildName: "",
   element: "Frost",
   category: "Assault Rifles",
-  tags: ["PvE"],
+  tags: [],
+  shortDesc: "",
+  difficulty: 3,
+  dps: 3,
+  survivability: 3,
   primaryWeapon: {
     name: "",
     image: null,
@@ -155,6 +159,20 @@ let currentBuild = {
 
 // Map to store File objects for uploading. Key: JSON path (e.g., 'primaryWeapon.image'), Value: File object
 const filesToUpload = new Map();
+
+window.toggleTag = function(tag) {
+  if (currentBuild.tags.includes(tag)) {
+    currentBuild.tags = currentBuild.tags.filter(t => t !== tag);
+  } else {
+    currentBuild.tags.push(tag);
+  }
+  renderBuilder();
+};
+
+window.setRating = function(field, value) {
+  currentBuild[field] = parseInt(value);
+  renderBuilder();
+};
 
 // Helper to bind contenteditable fields to state
 function bindEdit(element, path) {
@@ -225,13 +243,22 @@ function renderBuilder() {
               <h1 class="build-hero-title" contenteditable="true" data-path="weaponName" data-placeholder="Weapon Name">${currentBuild.weaponName}</h1>
               <p style="font-size:1.1rem;color:var(--text-secondary);font-weight:500;" contenteditable="true" data-path="buildName" data-placeholder="Build Title">${currentBuild.buildName}</p>
               
-              <div style="display:flex;gap:10px;align-items:center;">
+              <div style="display:flex;gap:10px;align-items:center;margin-bottom:1rem;">
                 <select class="editable-select" onchange="currentBuild.element=this.value; renderBuilder();">
                   ${FILTER_ELEMENTS.filter(e => e !== 'All').map(e => `<option value="${e}" ${e === currentBuild.element ? 'selected' : ''}>${e}</option>`).join('')}
                 </select>
                 <select class="editable-select" onchange="currentBuild.category=this.value; renderBuilder();">
                   ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}" ${c === currentBuild.category ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
+              </div>
+              <p class="submit-shortdesc" contenteditable="true" data-path="shortDesc" data-placeholder="Short description...">${currentBuild.shortDesc}</p>
+              <div class="submit-tags-selector">
+                ${(typeof BUILD_TAGS !== 'undefined' ? BUILD_TAGS : ["PvE", "PvP", "Bossing", "Silos", "Echoes", "Farming", "Exploration"]).map(tag => `
+                  <label class="submit-tag-label ${currentBuild.tags.includes(tag) ? 'active' : ''}">
+                    <input type="checkbox" style="display:none;" value="${tag}" onchange="toggleTag(this.value)" ${currentBuild.tags.includes(tag) ? 'checked' : ''}>
+                    ${tag}
+                  </label>
+                `).join('')}
               </div>
             </div>
           </div>
@@ -400,8 +427,35 @@ function renderBuilder() {
     </section>
   `;
   document.getElementById('submit-main-content').innerHTML = mainHtml;
+  
+  // Ratings Sidebar
+  let ratingsHtml = `
+    <div class="sidebar-card-header">Build Ratings</div>
+    <div class="sidebar-card-body" style="display:flex; flex-direction:column; gap:1rem;">
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.8rem; color:var(--text-secondary);">
+          <span>Difficulty</span><span>${currentBuild.difficulty}/5</span>
+        </div>
+        <input type="range" min="1" max="5" value="${currentBuild.difficulty}" onchange="setRating('difficulty', this.value)" style="width:100%;">
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.8rem; color:var(--text-secondary);">
+          <span>DPS</span><span>${currentBuild.dps}/5</span>
+        </div>
+        <input type="range" min="1" max="5" value="${currentBuild.dps}" onchange="setRating('dps', this.value)" style="width:100%;">
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.8rem; color:var(--text-secondary);">
+          <span>Survivability</span><span>${currentBuild.survivability}/5</span>
+        </div>
+        <input type="range" min="1" max="5" value="${currentBuild.survivability}" onchange="setRating('survivability', this.value)" style="width:100%;">
+      </div>
+    </div>
+  `;
+  const ratingsCard = document.getElementById('submit-ratings-card');
+  if (ratingsCard) ratingsCard.innerHTML = ratingsHtml;
 
-  // Re-bind all contenteditables
+  // Re-bind contenteditable events
   document.querySelectorAll('[contenteditable="true"]').forEach(el => {
     bindEdit(el, el.getAttribute('data-path'));
   });

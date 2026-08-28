@@ -30,6 +30,49 @@
   pointer-events: none;
 }
 
+/* Submit Metadata Fields */
+.submit-shortdesc {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  max-width: 600px;
+  margin-bottom: 1.5rem;
+  padding: 8px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+}
+
+.submit-tags-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.submit-tag-label {
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.submit-tag-label:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.submit-tag-label.active {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.5);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+}
+
 /* Image Upload Zones */
 .img-upload-zone {
   position: relative;

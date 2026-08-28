@@ -149,4 +149,4 @@ const ELEMENTS = {
 
 const CATEGORIES = ["All", "Assault Rifles", "SMGs", "Sniper Rifles", "Shotguns", "Bows", "Pistols", "LMGs"];
 const FILTER_ELEMENTS = ["All", "Frost", "Power Surge", "Shrapnel", "Bounce", "Burn", "Unstable Bomber", "Bullseye", "Fortress Warfare", "Fast Gunner"];
-
+const BUILD_TAGS = ["PvE", "PvP", "Bossing", "Silos", "Echoes", "Farming", "Exploration", "Crit", "Weakspot", "Status", "Survival", "Speedrun"];
