@@ -442,7 +442,7 @@
 
     // If a slot was already selected, reselect it
     if (selectedSlot) {
-      var prevItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
+      var prevItem = slots.find(function (g) { return g.slot === selectedSlot; });
       if (prevItem) {
         renderGearRight(prevItem, right);
         var activeBtn = left.querySelector('[data-slot="' + selectedSlot + '"]');
@@ -458,7 +458,7 @@
         });
         btn.classList.add('active');
         selectedSlot = btn.dataset.slot;
-        var gearItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
+        var gearItem = slots.find(function (g) { return g.slot === selectedSlot; });
         if (gearItem) renderGearRight(gearItem, right);
         highlightMeshes(selectedSlot);
         animCameraToSlot(selectedSlot);
