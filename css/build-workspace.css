@@ -901,20 +901,17 @@
   stroke-width: 1;
 }
 
-/* Fixed Info Text Panels */
+/* Floating Info Text Panels */
 .hud-info {
   position: absolute;
   color: #fff;
   z-index: 20;
-  width: 240px;
+  width: 200px;
+  /* Will be positioned dynamically via JS */
 }
-.hud-info[data-slot="Helmet"] { top: 12%; left: 8%; }
-.hud-info[data-slot="Chest"]  { top: 45%; left: 8%; }
-.hud-info[data-slot="Gloves"] { top: 78%; left: 8%; }
-
-.hud-info[data-slot="Mask"]   { top: 25%; right: 8%; text-align: right; }
-.hud-info[data-slot="Pants"]  { top: 58%; right: 8%; text-align: right; }
-.hud-info[data-slot="Boots"]  { top: 88%; right: 8%; text-align: right; }
+.hud-info[data-side="right"] {
+  text-align: right;
+}
 
 .hud-info-title {
   font-size: 0.65rem;

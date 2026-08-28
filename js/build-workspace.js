@@ -521,7 +521,8 @@
 
       // --- Camera ---
       threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.05, 60);
-      threeCamera.position.set(0, 0.9, 3.2);
+      // Pushing the camera close to make the character a massive hero element
+      threeCamera.position.set(0, 0.9, 1.8);
       threeCamera.lookAt(0, 0.9, 0);
 
       // --- Lights ---
@@ -664,17 +665,36 @@
               var info = document.getElementById('info-' + slot);
               if (line && info) {
                 var infoRect = info.getBoundingClientRect();
-                var wrapRect = wrapper.getBoundingClientRect();
                 
                 // If info panel is not laid out yet, skip drawing
                 if (infoRect.width === 0) return;
                 
-                var infoLeft = infoRect.left - wrapRect.left;
-                var infoTop = infoRect.top - wrapRect.top;
-                
                 var isRight = (slot === 'Mask' || slot === 'Pants' || slot === 'Boots');
                 
-                // Line goes to left edge of right-panels, right edge of left-panels
+                // Define short offsets to tightly cluster the text around the body parts
+                var PANEL_OFFSETS = {
+                  Helmet: { dx: -140, dy: -60 },
+                  Mask:   { dx: 40,   dy: -40 },
+                  Chest:  { dx: -180, dy: 10 },
+                  Gloves: { dx: -140, dy: 80 },
+                  Pants:  { dx: 60,   dy: 50 },
+                  Boots:  { dx: 70,   dy: 130 }
+                };
+                
+                var offset = PANEL_OFFSETS[slot] || { dx: 100, dy: 0 };
+                
+                // Position relative to the 2D projected body part
+                var infoLeft = sx + offset.dx;
+                var infoTop = sy + offset.dy;
+                
+                if (isRight) {
+                  infoLeft -= infoRect.width; // For right-aligned text, the offset pushes the right edge
+                }
+                
+                info.style.left = infoLeft + 'px';
+                info.style.top = infoTop + 'px';
+                
+                // Line goes from body part to the nearest edge of the info block
                 var targetX = isRight ? infoLeft : (infoLeft + infoRect.width);
                 var targetY = infoTop + (infoRect.height / 2);
                 
