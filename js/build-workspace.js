@@ -31,12 +31,12 @@
   // Hardcoded UI layout for the 6 standard slots on desktop
   // These dictate where the HTML callouts float on screen.
   var CALLOUT_LAYOUT = {
-    'Helmet': { side: 'left',  left: '28%', top: '22%', anchor: [0, 1.65, 0] },
-    'Mask':   { side: 'right', left: '72%', top: '22%', anchor: [0, 1.55, 0.1] },
-    'Chest':  { side: 'right', left: '72%', top: '45%', anchor: [0, 1.2, 0.1] },
-    'Gloves': { side: 'left',  left: '28%', top: '45%', anchor: [-0.4, 0.9, 0] },
-    'Pants':  { side: 'right', left: '72%', top: '68%', anchor: [0.1, 0.6, 0] },
-    'Boots':  { side: 'left',  left: '28%', top: '68%', anchor: [-0.1, 0.1, 0] },
+    'Helmet': { side: 'left',  left: '30%', top: '15%', anchor: [0, 1.65, 0] },
+    'Mask':   { side: 'right', left: '68%', top: '25%', anchor: [0, 1.55, 0.1] },
+    'Chest':  { side: 'right', left: '72%', top: '42%', anchor: [0, 1.2, 0.1] },
+    'Gloves': { side: 'left',  left: '26%', top: '50%', anchor: [-0.4, 0.9, 0] },
+    'Pants':  { side: 'right', left: '70%', top: '65%', anchor: [0.1, 0.6, 0] },
+    'Boots':  { side: 'left',  left: '32%', top: '80%', anchor: [-0.1, 0.1, 0] },
   };
 
   // --------------------------------------------------------
@@ -421,7 +421,7 @@ function createWeaponCard(w, label) {
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0, 1.0, 2.5); // Dead center X axis, moved closer for 30% larger size
+      threeCamera.position.set(0, 1.0, 2.75); // Dead center X axis, tweaked slightly smaller so boots are visible
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
