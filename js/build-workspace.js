@@ -335,6 +335,10 @@ function createWeaponCard(w, label) {
     var html = '';
     var svgHtml = '';
 
+    if (currentBuild && currentBuild.gearPanelImage) {
+      html += '<div class="gear-panel-img-wrap"><img src="' + currentBuild.gearPanelImage + '" class="gear-panel-img"></div>';
+    }
+
     annotationsData.forEach(function (ann) {
       // Build HTML Callout
       var alignClass = ann.layout.side === 'left' ? 'align-left' : 'align-right';
@@ -403,7 +407,7 @@ function createWeaponCard(w, label) {
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0, 1.0, 4.2); // Pulled back to show full character, centered
+      threeCamera.position.set(0.15, 1.0, 3.2); // Pulled in closer to make character bigger, offset slightly to center visual mass
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
@@ -423,7 +427,7 @@ function createWeaponCard(w, label) {
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
       threeControls.enableDamping = true;
       threeControls.dampingFactor = 0.05;
-      threeControls.target.set(0, 1.0, 0); // Focus around chest, centered
+      threeControls.target.set(0.15, 1.0, 0); // Focus around chest, aligned with camera offset
       
       // RESTRICT INTERACTION: Y-axis orbit only
       threeControls.enableZoom = false;

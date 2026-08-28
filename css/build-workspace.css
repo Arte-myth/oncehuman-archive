@@ -541,6 +541,24 @@
   letter-spacing: 0.04em;
 }
 
+/* Gear panel info image */
+.gear-panel-img-wrap {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none; /* Let clicks pass through if needed, though no interaction here */
+  z-index: 30;
+}
+.gear-panel-img {
+  max-width: 460px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,255,255,0.06);
+  opacity: 0.95;
+}
+
 /* 3D controls */
 .gear-3d-ui {
   position: absolute;
