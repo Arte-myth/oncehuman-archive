@@ -418,69 +418,89 @@
     gear3dWrapper.style.display = 'block';
     centerContent.style.display = 'none';
 
+    // In HUD mode, the center panel takes full width. We clear the old left/right content.
+    left.innerHTML = '';
+    right.innerHTML = '';
+
     var slots = build.gear || [];
-
-    // Build left panel (slot buttons)
-    var slotsHtml = '<div class="gear-slots-panel"><div class="ws-panel-title">Equipment</div>';
-    slots.forEach(function (g) {
-      var isActive = selectedSlot === g.slot;
-      slotsHtml +=
-        '<button class="gear-slot-btn' + (isActive ? ' active' : '') +
-        '" data-slot="' + g.slot + '">' +
-          '<span class="gear-slot-icon">' + (g.icon || '') + '</span>' +
-          '<div class="gear-slot-info">' +
-            '<span class="gear-slot-name">' + g.slot + '</span>' +
-            '<span class="gear-slot-item">' + (g.name || g.slot) + '</span>' +
-          '</div>' +
-        '</button>';
-    });
-    slotsHtml += '<div class="gear-3d-hint">Click a slot or the model to inspect</div></div>';
-    left.innerHTML = slotsHtml;
-
-    // Right: empty until slot selected
-    renderGearRightEmpty(right);
-
-    // If a slot was already selected, reselect it
-    if (selectedSlot) {
-      var prevItem = slots.find(function (g) { return g.slot === selectedSlot; });
-      if (prevItem) {
-        renderGearRight(prevItem, right);
-        var activeBtn = left.querySelector('[data-slot="' + selectedSlot + '"]');
-        if (activeBtn) activeBtn.classList.add('active');
-      }
+    
+    // Create the HUD overlay container if it doesn't exist
+    var overlay = document.getElementById('gear-hud-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'gear-hud-overlay';
+      overlay.className = 'gear-hud-overlay';
+      gear3dWrapper.appendChild(overlay);
     }
 
-    // Slot click handlers
-    left.querySelectorAll('.gear-slot-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
-          b.classList.remove('active');
-        });
-        btn.classList.add('active');
-        selectedSlot = btn.dataset.slot;
-        var gearItem = slots.find(function (g) { return g.slot === selectedSlot; });
-        if (gearItem) renderGearRight(gearItem, right);
-        highlightMeshes(selectedSlot);
-        animCameraToSlot(selectedSlot);
-        // Hide hint after first interaction
-        var hint = document.getElementById('gear-3d-hint');
-        if (hint) hint.classList.add('hidden');
+    var svgNS = "http://www.w3.org/2000/svg";
+    var overlayHtml = '<svg class="hud-svg" id="hud-svg"></svg>';
+    
+    var slotOrder = ['Helmet', 'Mask', 'Chest', 'Gloves', 'Pants', 'Boots'];
+    slotOrder.forEach(function(slotName) {
+      var gearItem = slots.find(function(g) { return g.slot === slotName; }) || { slot: slotName };
+      
+      var modHtml = '';
+      if (gearItem.modImage) {
+        modHtml = '<div class="hud-info-mod"><img src="' + gearItem.modImage + '" onerror="this.style.display=\'none\'"><span>' + gearItem.mod + '</span></div>';
+      } else {
+        modHtml = '<div class="hud-info-mod"><span>' + (gearItem.mod || '—') + '</span></div>';
+      }
+      
+      var skinHtml = gearItem.skin ? '<div class="hud-info-skin">Skin: <span>' + gearItem.skin + '</span></div>' : '';
+      
+      overlayHtml += 
+        '<div class="hud-anchor" data-slot="' + slotName + '" id="anchor-' + slotName + '"></div>' +
+        '<div class="hud-info" id="info-' + slotName + '">' +
+          '<div class="hud-info-title">' + slotName + '</div>' +
+          '<div class="hud-info-name">' + (gearItem.name || 'Unknown') + '</div>' +
+          modHtml +
+          skinHtml +
+        '</div>';
+    });
+    
+    overlay.innerHTML = overlayHtml;
+    
+    // Create SVG lines dynamically
+    var svg = overlay.querySelector('#hud-svg');
+    slotOrder.forEach(function(slotName) {
+      var path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('id', 'line-' + slotName);
+      path.setAttribute('class', 'hud-line');
+      svg.appendChild(path);
+    });
+
+    // Interaction handlers
+    var anchors = overlay.querySelectorAll('.hud-anchor');
+    anchors.forEach(function(anchor) {
+      anchor.addEventListener('click', function(e) {
+        var slot = this.dataset.slot;
+        if (selectedSlot === slot) {
+          // Deselect
+          selectedSlot = null;
+          clearHighlights();
+          overlay.classList.remove('has-active');
+          anchors.forEach(function(a) { a.classList.remove('active'); });
+          overlay.querySelectorAll('.hud-info').forEach(function(el) { el.classList.remove('active'); });
+          overlay.querySelectorAll('.hud-line').forEach(function(el) { el.classList.remove('active'); });
+        } else {
+          // Select
+          selectedSlot = slot;
+          highlightMeshes(slot);
+          overlay.classList.add('has-active');
+          anchors.forEach(function(a) { a.classList.remove('active'); });
+          this.classList.add('active');
+          
+          overlay.querySelectorAll('.hud-info').forEach(function(el) { el.classList.remove('active'); });
+          var info = document.getElementById('info-' + slot);
+          if (info) info.classList.add('active');
+          
+          overlay.querySelectorAll('.hud-line').forEach(function(el) { el.classList.remove('active'); });
+          var line = document.getElementById('line-' + slot);
+          if (line) line.classList.add('active');
+        }
       });
     });
-
-    // Reset camera button
-    var resetBtn = document.getElementById('gear-reset-cam');
-    if (resetBtn) {
-      resetBtn.onclick = function () {
-        triggerCameraAnim(SLOT_CAM.default);
-        clearHighlights();
-        selectedSlot = null;
-        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
-          b.classList.remove('active');
-        });
-        renderGearRightEmpty(right);
-      };
-    }
 
     // Init Three.js viewer
     if (!threeRenderer) {
@@ -489,47 +509,11 @@
   }
 
   function renderGearRightEmpty(right) {
-    right.innerHTML =
-      '<div class="gear-info-panel gear-info-panel--empty">' +
-        '<div class="ws-panel-title">Equipment Details</div>' +
-        '<p class="gear-hint-text">Select a slot on the left or click the model to inspect</p>' +
-      '</div>';
+    // Deprecated in HUD mode
   }
 
   function renderGearRight(g, right) {
-    var modHtml;
-    if (g.modImage) {
-      modHtml = '<div class="gi-mod">' +
-        '<img src="' + g.modImage + '" alt="' + g.mod + '" class="gi-mod-img"' +
-        ' onerror="this.style.display=\'none\'">' +
-        '<span class="gi-mod-name">' + g.mod + '</span>' +
-      '</div>';
-    } else {
-      modHtml = '<div class="gi-value">' + (g.mod || '—') + '</div>';
-    }
-
-    var bossHtml = '';
-    if (g.bossmod) {
-      var bossModImg = g.bossmodImage
-        ? '<div class="gi-mod"><img src="' + g.bossmodImage + '" alt="' + g.bossmod + '" class="gi-mod-img"' +
-          ' onerror="this.style.display=\'none\'"><span class="gi-mod-name">' + g.bossmod + '</span></div>'
-        : '<div class="gi-value">' + g.bossmod + '</div>';
-      bossHtml =
-        '<div class="gi-section gi-section--boss">' +
-          '<div class="gi-section-label">Boss Swap</div>' +
-          bossModImg +
-        '</div>';
-    }
-
-    right.innerHTML =
-      '<div class="gear-info-panel">' +
-        '<div class="ws-panel-title">' + g.slot + '</div>' +
-        '<div class="gi-name">' + (g.name || g.slot + ' piece') + '</div>' +
-        '<div class="gi-section"><div class="gi-section-label">Mod</div>' + modHtml + '</div>' +
-        (g.skin ? '<div class="gi-section"><div class="gi-section-label">Skin</div>' +
-          '<div class="gi-value">' + g.skin + '</div></div>' : '') +
-        bossHtml +
-      '</div>';
+    // Deprecated in HUD mode
   }
 
   // --------------------------------------------------------
@@ -564,12 +548,12 @@
 
       // --- Scene ---
       threeScene = new THREE.Scene();
-      // Subtle gradient fog-like fade at the bottom
-      threeScene.background = new THREE.Color(0x060608);
+      // Transparent background for immersion
+      // No threeScene.background, alpha is true on renderer.
 
       // --- Camera ---
       threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.05, 60);
-      threeCamera.position.set(0, 0.9, 3.0);
+      threeCamera.position.set(0, 0.9, 3.2);
       threeCamera.lookAt(0, 0.9, 0);
 
       // --- Lights ---
@@ -591,22 +575,15 @@
       rim.position.set(0, 3, -4);
       threeScene.add(rim);
 
-      // Floor plane for shadow
-      var floorGeo  = new THREE.PlaneGeometry(8, 8);
-      var floorMat  = new THREE.ShadowMaterial({ opacity: 0.35 });
-      var floor     = new THREE.Mesh(floorGeo, floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.01;
-      floor.receiveShadow = true;
-      threeScene.add(floor);
-
-      // --- Controls ---
+      // --- Controls (HUD Mode Constraints) ---
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
       threeControls.enableDamping    = true;
       threeControls.dampingFactor    = 0.07;
-      threeControls.minDistance      = 0.6;
-      threeControls.maxDistance      = 5.5;
-      threeControls.maxPolarAngle    = Math.PI * 0.88;
+      threeControls.enablePan        = false;
+      threeControls.enableZoom       = false; // Lock zoom for pure horizontal inspect
+      // Lock vertical rotation
+      threeControls.minPolarAngle    = Math.PI / 2.05;
+      threeControls.maxPolarAngle    = Math.PI / 2.05;
       threeControls.target.set(0, 0.9, 0);
       threeControls.update();
 
@@ -659,8 +636,8 @@
             highlightMeshes(selectedSlot);
           }
 
-          // Raycasting for click-on-model interaction
-          setupRaycasting(build);
+          // Raycasting for click-on-model interaction disabled in HUD mode
+          // setupRaycasting(build);
         },
         function (progress) {
           if (loadText && progress.total > 0) {
@@ -694,6 +671,54 @@
             cameraTargetPos  = null;
             cameraTargetLook = null;
           }
+        }
+
+        // HUD 3D-to-2D Projection
+        var hudOverlay = document.getElementById('gear-hud-overlay');
+        if (hudOverlay && wrapper) {
+          var hw = wrapper.clientWidth / 2;
+          var hh = wrapper.clientHeight / 2;
+          var slots = ['Helmet', 'Mask', 'Chest', 'Gloves', 'Pants', 'Boots'];
+          
+          slots.forEach(function(slot) {
+            if (SLOT_CAM[slot]) {
+              // Convert the predefined center 'look' target into a Vector3
+              var p = SLOT_CAM[slot].look;
+              var pos3d = new THREE.Vector3(p[0], p[1], p[2]);
+              
+              // Project world space -> NDC space -> Screen space
+              pos3d.project(threeCamera);
+              var sx = (pos3d.x * hw) + hw;
+              var sy = -(pos3d.y * hh) + hh;
+              
+              // Update anchor dot position
+              var anchor = document.getElementById('anchor-' + slot);
+              if (anchor) {
+                anchor.style.left = sx + 'px';
+                anchor.style.top = sy + 'px';
+              }
+              
+              // Update active SVG connector and Info panel
+              var line = document.getElementById('line-' + slot);
+              var info = document.getElementById('info-' + slot);
+              if (line && info && line.classList.contains('active')) {
+                // Info panel offset (dynamic based on side of screen)
+                var offsetX = sx > hw ? -240 : 80;
+                var offsetY = -20;
+                
+                var ix = sx + offsetX;
+                var iy = sy + offsetY;
+                
+                info.style.left = ix + 'px';
+                info.style.top = iy + 'px';
+                
+                // Draw connecting line from anchor (sx, sy) to info panel edge
+                var lineEndX = sx > hw ? ix + 220 : ix;
+                var lineEndY = iy + 24; // vertically centered relative to info padding
+                line.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + lineEndX + ' ' + lineEndY);
+              }
+            }
+          });
         }
 
         threeControls.update();
