@@ -280,22 +280,23 @@ function createWeaponCard(w, label) {
       '<div class="wcg-mod" style="margin-top: 12px;"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img"></div>' :
       '<div class="wcg-value" style="margin-top: 8px;">' + (w.mod || '—') + '</div>';
 
-    return '<div class="weapon-card-ws">' +
-      '<div class="weapon-card-img-wrap">' +
-        (w.image ? '<img src="' + w.image + '" class="weapon-card-img">' : '') +
-      '</div>' +
-      '<div class="weapon-card-info">' +
-        '<div class="weapon-card-label">' + label + '</div>' +
-        '<div class="weapon-card-name">' + w.name + '</div>' +
-        '<div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: center;">' +
-          '<div style="display: flex; flex-direction: column; gap: 24px; min-width: 200px;">' +
-            '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
-            '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
-          '</div>' +
-          '<div style="flex: 1; min-width: 250px; border-left: 1px solid rgba(255,255,255,0.05); padding-left: 40px;">' +
-            '<div class="wcg-label" style="margin-bottom: 8px;">Equipped Mod</div>' +
-            modHtml +
-          '</div>' +
+    return '<div class="weapon-card-ws" style="display: block;">' +
+      '<div class="weapon-card-label">' + label + '</div>' +
+      '<div class="weapon-card-name">' + w.name + '</div>' +
+      
+      '<div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: center; margin-top: 1rem;">' +
+        '<div class="weapon-card-img-wrap">' +
+          (w.image ? '<img src="' + w.image + '" class="weapon-card-img">' : '') +
+        '</div>' +
+        
+        '<div style="display: flex; flex-direction: column; gap: 24px; min-width: 200px;">' +
+          '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
+          '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
+        '</div>' +
+        
+        '<div style="flex: 1; min-width: 250px; border-left: 1px solid rgba(255,255,255,0.05); padding-left: 40px;">' +
+          '<div class="wcg-label" style="margin-bottom: 8px;">Equipped Mod</div>' +
+          modHtml +
         '</div>' +
       '</div>' +
     '</div>';
