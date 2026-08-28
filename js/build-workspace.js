@@ -287,13 +287,15 @@ function createWeaponCard(w, label) {
       '<div class="weapon-card-info">' +
         '<div class="weapon-card-label">' + label + '</div>' +
         '<div class="weapon-card-name">' + w.name + '</div>' +
-        '<div class="weapon-card-grid">' +
-          '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
-          '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
-        '</div>' +
-        '<div class="weapon-card-mod-row" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05);">' +
-          '<div class="wcg-label" style="margin-bottom: 8px;">Equipped Mod</div>' +
-          modHtml +
+        '<div style="display: flex; gap: 40px; flex-wrap: wrap;">' +
+          '<div style="display: flex; flex-direction: column; gap: 24px; min-width: 200px;">' +
+            '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
+            '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
+          '</div>' +
+          '<div style="flex: 1; min-width: 250px; border-left: 1px solid rgba(255,255,255,0.05); padding-left: 40px;">' +
+            '<div class="wcg-label" style="margin-bottom: 8px;">Equipped Mod</div>' +
+            modHtml +
+          '</div>' +
         '</div>' +
       '</div>' +
     '</div>';
