@@ -17,8 +17,9 @@
   var threeRenderer   = null;
   var threeScene      = null;
   var threeCamera     = null;
-  var threeControls   = null;
   var threeModel      = null;
+  var targetRotation  = 0;
+  var currentRotation = 0;
   var threeAnimMixer  = null;
   var threeClock      = null;
   var modelLoaded     = false;
@@ -411,21 +412,12 @@ function createWeaponCard(w, label) {
     var loadText = document.getElementById('gear-loading-text');
     if (!wrapper || !canvas) return;
 
-    var resetBtn = document.getElementById('gear-reset-cam');
-    if (resetBtn) {
-      resetBtn.onclick = function () {
-        if (threeControls) {
-          threeControls.reset();
-        }
-      };
-    }
+    // resetBtn onclick moved below where targetRotation is accessible
 
     try {
       THREE = (await import('three'));
-      var GLTFLoaderMod   = await import('three/addons/loaders/GLTFLoader.js');
-      var OrbitControlsMod= await import('three/addons/controls/OrbitControls.js');
-      var GLTFLoader    = GLTFLoaderMod.GLTFLoader;
-      var OrbitControls = OrbitControlsMod.OrbitControls;
+      var GLTFLoaderMod = await import('three/addons/loaders/GLTFLoader.js');
+      var GLTFLoader = GLTFLoaderMod.GLTFLoader;
 
       var w = wrapper.clientWidth;
       var h = wrapper.clientHeight;
@@ -457,17 +449,38 @@ function createWeaponCard(w, label) {
       rim.position.set(0, 3, -5);
       threeScene.add(rim);
 
-      threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
-      threeControls.enableDamping = true;
-      threeControls.dampingFactor = 0.05;
-      threeControls.target.set(0.15, 1.0, 0); // Focus around chest, aligned with camera offset
+      threeCamera.lookAt(0.15, 1.0, 0);
+
+      // Manual Turntable Controls (Rotate model instead of camera)
+      var isDragging = false;
+      var previousMousePositionX = 0;
+
+      canvas.addEventListener('pointerdown', function(e) {
+        isDragging = true;
+        previousMousePositionX = e.clientX;
+        canvas.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('pointermove', function(e) {
+        if (isDragging) {
+          var deltaMove = e.clientX - previousMousePositionX;
+          targetRotation += deltaMove * 0.01;
+          previousMousePositionX = e.clientX;
+        }
+      });
+
+      window.addEventListener('pointerup', function(e) {
+        isDragging = false;
+        canvas.style.cursor = 'grab';
+      });
+      canvas.style.cursor = 'grab';
       
-      // RESTRICT INTERACTION: Y-axis orbit only
-      threeControls.enableZoom = false;
-      threeControls.enablePan  = false;
-      threeControls.minPolarAngle = Math.PI / 2; // Fixed vertical angle (horizon)
-      threeControls.maxPolarAngle = Math.PI / 2;
-      threeControls.saveState(); // for reset
+      var resetBtn = document.getElementById('gear-reset-cam');
+      if (resetBtn) {
+        resetBtn.onclick = function () {
+          targetRotation = 0;
+        };
+      }
 
       threeClock = new THREE.Clock();
 
@@ -511,7 +524,10 @@ function createWeaponCard(w, label) {
         requestAnimationFrame(animate);
         var dt = threeClock.getDelta();
         if (threeAnimMixer) threeAnimMixer.update(dt);
-        threeControls.update();
+        if (threeModel) {
+          currentRotation += (targetRotation - currentRotation) * 0.1;
+          threeModel.rotation.y = currentRotation;
+        }
         threeRenderer.render(threeScene, threeCamera);
         updateAnnotations(); // update SVG wires
       }
