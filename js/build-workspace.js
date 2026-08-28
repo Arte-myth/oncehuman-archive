@@ -287,7 +287,7 @@ function createWeaponCard(w, label) {
       '<div class="weapon-card-info">' +
         '<div class="weapon-card-label">' + label + '</div>' +
         '<div class="weapon-card-name">' + w.name + '</div>' +
-        '<div style="display: flex; gap: 40px; flex-wrap: wrap;">' +
+        '<div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: center;">' +
           '<div style="display: flex; flex-direction: column; gap: 24px; min-width: 200px;">' +
             '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
             '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
