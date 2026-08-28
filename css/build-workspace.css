@@ -876,7 +876,7 @@
 }
 
 /* ============================================================
-   GEAR - HUD ANNOTATIONS (3D PROJECTION)
+   GEAR - PERMANENT HERO ANNOTATIONS (3D PROJECTION)
    ============================================================ */
 
 .gear-hud-overlay {
@@ -885,30 +885,6 @@
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 10;
-}
-
-/* Anchor dots */
-.hud-anchor {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.4);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: all 0.25s ease;
-  z-index: 15;
-}
-.hud-anchor:hover, .hud-anchor.active {
-  background: var(--accent-blue);
-  border-color: var(--accent-blue);
-  box-shadow: 0 0 12px var(--accent-blue);
-  transform: translate(-50%, -50%) scale(1.3);
-}
-.gear-hud-overlay.has-active .hud-anchor:not(.active) {
-  opacity: 0.2;
 }
 
 /* Connectors */
@@ -921,64 +897,54 @@
 }
 .hud-line {
   fill: none;
-  stroke: rgba(255,255,255,0.3);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-  transition: stroke 0.3s ease, opacity 0.3s ease;
-  opacity: 0;
-}
-.hud-line.active {
-  stroke: var(--accent-blue);
-  stroke-dasharray: none;
-  opacity: 1;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
 }
 
-/* Info Panel */
+/* Fixed Info Text Panels */
 .hud-info {
   position: absolute;
-  pointer-events: auto;
-  background: rgba(6, 6, 8, 0.75);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-left: 2px solid var(--accent-blue);
-  padding: 16px 20px;
-  min-width: 220px;
   color: #fff;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 20;
+  width: 240px;
 }
-.hud-info.active {
-  opacity: 1;
-  transform: translateY(0);
-}
+.hud-info[data-slot="Helmet"] { top: 12%; left: 8%; }
+.hud-info[data-slot="Chest"]  { top: 45%; left: 8%; }
+.hud-info[data-slot="Gloves"] { top: 78%; left: 8%; }
+
+.hud-info[data-slot="Mask"]   { top: 25%; right: 8%; text-align: right; }
+.hud-info[data-slot="Pants"]  { top: 58%; right: 8%; text-align: right; }
+.hud-info[data-slot="Boots"]  { top: 88%; right: 8%; text-align: right; }
+
 .hud-info-title {
   font-size: 0.65rem;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.2em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .hud-info-name {
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 500;
   margin-bottom: 12px;
   line-height: 1.2;
 }
 .hud-info-mod {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.hud-info[data-side="right"] .hud-info-mod {
+  flex-direction: row-reverse;
 }
 .hud-info-mod img {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
 }
 .hud-info-mod span {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
 }
 .hud-info-skin {

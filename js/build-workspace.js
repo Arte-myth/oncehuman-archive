@@ -448,10 +448,10 @@
       }
       
       var skinHtml = gearItem.skin ? '<div class="hud-info-skin">Skin: <span>' + gearItem.skin + '</span></div>' : '';
+      var side = (slotName === 'Mask' || slotName === 'Pants' || slotName === 'Boots') ? 'right' : 'left';
       
       overlayHtml += 
-        '<div class="hud-anchor" data-slot="' + slotName + '" id="anchor-' + slotName + '"></div>' +
-        '<div class="hud-info" id="info-' + slotName + '">' +
+        '<div class="hud-info" id="info-' + slotName + '" data-slot="' + slotName + '" data-side="' + side + '">' +
           '<div class="hud-info-title">' + slotName + '</div>' +
           '<div class="hud-info-name">' + (gearItem.name || 'Unknown') + '</div>' +
           modHtml +
@@ -468,38 +468,6 @@
       path.setAttribute('id', 'line-' + slotName);
       path.setAttribute('class', 'hud-line');
       svg.appendChild(path);
-    });
-
-    // Interaction handlers
-    var anchors = overlay.querySelectorAll('.hud-anchor');
-    anchors.forEach(function(anchor) {
-      anchor.addEventListener('click', function(e) {
-        var slot = this.dataset.slot;
-        if (selectedSlot === slot) {
-          // Deselect
-          selectedSlot = null;
-          clearHighlights();
-          overlay.classList.remove('has-active');
-          anchors.forEach(function(a) { a.classList.remove('active'); });
-          overlay.querySelectorAll('.hud-info').forEach(function(el) { el.classList.remove('active'); });
-          overlay.querySelectorAll('.hud-line').forEach(function(el) { el.classList.remove('active'); });
-        } else {
-          // Select
-          selectedSlot = slot;
-          highlightMeshes(slot);
-          overlay.classList.add('has-active');
-          anchors.forEach(function(a) { a.classList.remove('active'); });
-          this.classList.add('active');
-          
-          overlay.querySelectorAll('.hud-info').forEach(function(el) { el.classList.remove('active'); });
-          var info = document.getElementById('info-' + slot);
-          if (info) info.classList.add('active');
-          
-          overlay.querySelectorAll('.hud-line').forEach(function(el) { el.classList.remove('active'); });
-          var line = document.getElementById('line-' + slot);
-          if (line) line.classList.add('active');
-        }
-      });
     });
 
     // Init Three.js viewer
@@ -691,31 +659,26 @@
               var sx = (pos3d.x * hw) + hw;
               var sy = -(pos3d.y * hh) + hh;
               
-              // Update anchor dot position
-              var anchor = document.getElementById('anchor-' + slot);
-              if (anchor) {
-                anchor.style.left = sx + 'px';
-                anchor.style.top = sy + 'px';
-              }
-              
-              // Update active SVG connector and Info panel
+              // Always draw the wire connecting character to info panel
               var line = document.getElementById('line-' + slot);
               var info = document.getElementById('info-' + slot);
-              if (line && info && line.classList.contains('active')) {
-                // Info panel offset (dynamic based on side of screen)
-                var offsetX = sx > hw ? -240 : 80;
-                var offsetY = -20;
+              if (line && info) {
+                var infoRect = info.getBoundingClientRect();
+                var wrapRect = wrapper.getBoundingClientRect();
                 
-                var ix = sx + offsetX;
-                var iy = sy + offsetY;
+                // If info panel is not laid out yet, skip drawing
+                if (infoRect.width === 0) return;
                 
-                info.style.left = ix + 'px';
-                info.style.top = iy + 'px';
+                var infoLeft = infoRect.left - wrapRect.left;
+                var infoTop = infoRect.top - wrapRect.top;
                 
-                // Draw connecting line from anchor (sx, sy) to info panel edge
-                var lineEndX = sx > hw ? ix + 220 : ix;
-                var lineEndY = iy + 24; // vertically centered relative to info padding
-                line.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + lineEndX + ' ' + lineEndY);
+                var isRight = (slot === 'Mask' || slot === 'Pants' || slot === 'Boots');
+                
+                // Line goes to left edge of right-panels, right edge of left-panels
+                var targetX = isRight ? infoLeft : (infoLeft + infoRect.width);
+                var targetY = infoTop + (infoRect.height / 2);
+                
+                line.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + targetX + ' ' + targetY);
               }
             }
           });
