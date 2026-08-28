@@ -30,12 +30,12 @@
   // Hardcoded UI layout for the 6 standard slots on desktop
   // These dictate where the HTML callouts float on screen.
   var CALLOUT_LAYOUT = {
-    'Helmet': { side: 'left',  left: '18%', top: '22%', boneName: 'CC_Base_Head' },
-    'Mask':   { side: 'right', right: '18%', top: '22%', boneName: 'CC_Base_Head' },
-    'Chest':  { side: 'right', right: '15%', top: '42%', boneName: 'CC_Base_Spine02' },
-    'Gloves': { side: 'left',  left: '15%', top: '50%', boneName: 'CC_Base_L_Hand' },
-    'Pants':  { side: 'right', right: '18%', top: '65%', boneName: 'CC_Base_L_Thigh' },
-    'Boots':  { side: 'left',  left: '18%', top: '78%', boneName: 'CC_Base_L_Foot' },
+    'Helmet': { side: 'left',  left: '20%', top: '22%', anchor: [0, 1.65, 0] },
+    'Mask':   { side: 'right', right: '20%', top: '22%', anchor: [0, 1.55, 0.1] },
+    'Chest':  { side: 'right', right: '20%', top: '45%', anchor: [0, 1.2, 0.1] },
+    'Gloves': { side: 'left',  left: '20%', top: '45%', anchor: [-0.4, 0.9, 0] },
+    'Pants':  { side: 'right', right: '20%', top: '68%', anchor: [0.1, 0.6, 0] },
+    'Boots':  { side: 'left',  left: '20%', top: '68%', anchor: [-0.1, 0.1, 0] },
   };
 
   // --------------------------------------------------------
@@ -261,10 +261,9 @@
     '</div>';
   }
 
-  function createWeaponCard(w, label) {
+function createWeaponCard(w, label) {
     var modHtml = w.modImage ?
-      '<div class="wcg-mod"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img">' +
-      '<span>' + w.mod + '</span></div>' :
+      '<div class="wcg-mod"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img"></div>' :
       '<div class="wcg-value">' + (w.mod || '—') + '</div>';
 
     return '<div class="weapon-card-ws">' +
@@ -391,7 +390,7 @@
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0, 1.0, 4.2); // Pulled back to show full character
+      threeCamera.position.set(0.4, 1.0, 4.2); // Pulled back to show full character, offset right to visually center model leftwards
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
@@ -411,7 +410,7 @@
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
       threeControls.enableDamping = true;
       threeControls.dampingFactor = 0.05;
-      threeControls.target.set(0, 1.0, 0); // Focus around chest
+      threeControls.target.set(0.4, 1.0, 0); // Focus around chest, offset right
       
       // RESTRICT INTERACTION: Y-axis orbit only
       threeControls.enableZoom = false;
@@ -498,14 +497,14 @@
     var halfH = rect.height / 2;
 
     annotationsData.forEach(function (ann) {
-      var bone = bonesCache[ann.layout.boneName];
-      if (!bone) return;
+      var anchorPos = ann.layout.anchor;
+      if (!anchorPos) return;
 
-      // 1. Get bone position in world space
-      bone.getWorldPosition(tempVec);
-
-      // Add a slight offset for visual alignment (e.g. head is tall)
-      if (ann.slot === 'Helmet' || ann.slot === 'Mask') tempVec.y += 0.1;
+      // 1. Calculate world position based on model
+      tempVec.set(anchorPos[0], anchorPos[1], anchorPos[2]);
+      if (threeModel) {
+        tempVec.applyMatrix4(threeModel.matrixWorld);
+      }
 
       // 2. Project to 2D screen space
       tempVec.project(threeCamera);
