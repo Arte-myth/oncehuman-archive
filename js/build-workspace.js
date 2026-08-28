@@ -385,11 +385,18 @@ function createWeaponCard(w, label) {
           '</div>'
         : '<div class="gear-callout-modimg-wrap" style="width:160px; height:48px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">' + (ann.modName || 'None') + '</div>';
 
+      var furHtml = ann.fur
+        ? '<div class="gear-callout-fur">' +
+            '<span class="fur-label">MAT</span>' +
+            '<span class="fur-value">' + ann.fur + '</span>' +
+          '</div>'
+        : '';
+
       html +=
         '<div id="' + ann.id + '" class="gear-callout ' + alignClass + '" style="' + posStyle + '">' +
           '<div class="gear-callout-title">' + ann.slot + '</div>' +
           modImg +
-          (ann.fur ? '<div class="gear-callout-fur">Fur: ' + ann.fur + '</div>' : '') +
+          furHtml +
         '</div>';
 
       // Build SVG line
