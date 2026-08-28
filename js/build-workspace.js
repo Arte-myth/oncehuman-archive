@@ -421,7 +421,7 @@ function createWeaponCard(w, label) {
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0, 1.0, 2.5); // Dead center X axis, moved closer for 30% larger size
+      threeCamera.position.set(0, 1.05, 2.8); // Dead center X axis, sized to fit full character including boots
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
@@ -438,7 +438,7 @@ function createWeaponCard(w, label) {
       rim.position.set(0, 3, -5);
       threeScene.add(rim);
 
-      threeCamera.lookAt(0, 1.0, 0);
+      threeCamera.lookAt(0, 1.05, 0);
 
       // Manual Turntable Controls (Rotate model instead of camera)
       var isDragging = false;
