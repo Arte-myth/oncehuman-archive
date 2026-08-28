@@ -352,9 +352,40 @@ function createWeaponCard(w, label) {
         btnGearSet.style.display = 'inline-block';
         
         // Render gears used (set bonuses / key gear)
-        if (gearSetBonuses && currentBuild.gearsUsed && currentBuild.gearsUsed.length > 0) {
+        var gearsUsedData = currentBuild.gearsUsed;
+        if (!gearsUsedData || gearsUsedData.length === 0) {
+          if (currentBuild.gear && currentBuild.gear.length > 0) {
+            gearsUsedData = [];
+            var setCounts = {};
+            var keyGears = [];
+            var knownSets = ["Savior", "Treacherous", "Renegade", "Falcon", "Lonewolf", "Heavy Duty", "Bastille", "Rustic", "Scout", "Agent", "Shelter", "Stormweaver", "Fireproof", "Shaman"];
+            
+            currentBuild.gear.forEach(function(g) {
+              if (!g.name) return;
+              var isSet = false;
+              for(var i = 0; i < knownSets.length; i++) {
+                if (g.name.indexOf(knownSets[i]) !== -1) {
+                  setCounts[knownSets[i]] = (setCounts[knownSets[i]] || 0) + 1;
+                  isSet = true;
+                  break;
+                }
+              }
+              if (!isSet) {
+                 keyGears.push(g.name);
+              }
+            });
+            for (var key in setCounts) {
+              gearsUsedData.push({ text: setCounts[key] + "x " + key, keyGear: false });
+            }
+            keyGears.forEach(function(kg) {
+              gearsUsedData.push({ text: kg, keyGear: true });
+            });
+          }
+        }
+
+        if (gearSetBonuses && gearsUsedData && gearsUsedData.length > 0) {
           var bonusHtml = '';
-          currentBuild.gearsUsed.forEach(function(g) {
+          gearsUsedData.forEach(function(g) {
             var dot = g.keyGear ? '<span style="color:var(--accent-amber);">✦</span>' : '<span style="color:var(--accent-blue);">▪</span>';
             var cl = g.keyGear ? 'gear-set-bonus-item key-gear' : 'gear-set-bonus-item';
             bonusHtml += '<div class="' + cl + '">' + dot + ' ' + g.text + '</div>';
