@@ -9,9 +9,12 @@
 }
 
 /* Thin custom scrollbar for panels */
-.ws-panel::-webkit-scrollbar { width: 4px; }
-.ws-panel::-webkit-scrollbar-track { background: transparent; }
-.ws-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+.ws-sidebar::-webkit-scrollbar,
+.ws-main::-webkit-scrollbar { width: 4px; }
+.ws-sidebar::-webkit-scrollbar-track,
+.ws-main::-webkit-scrollbar-track { background: transparent; }
+.ws-sidebar::-webkit-scrollbar-thumb,
+.ws-main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 
 /* ---- Build Identity Bar ---- */
 .build-id-bar {
@@ -130,135 +133,146 @@
   border-color: rgba(255,255,255,0.14);
 }
 
-/* ---- Section Tabs ---- */
-.ws-tabs {
-  position: sticky;
-  top: 56px; /* notch nav height */
-  z-index: 100;
-  background: var(--bg-primary);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-
-.ws-tabs-inner {
-  display: flex;
-  align-items: stretch;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  gap: 0;
-  overflow-x: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.ws-tabs-inner::-webkit-scrollbar { display: none; }
-
-.ws-tab {
-  flex-shrink: 0;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--text-muted);
-  font-family: var(--font-main);
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 12px 18px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-  position: relative;
-  letter-spacing: 0.01em;
-}
-.ws-tab:hover {
-  color: var(--text-secondary);
-}
-.ws-tab.active {
-  color: var(--text-primary);
-  border-bottom-color: var(--text-primary);
-  font-weight: 600;
-}
-
 /* ---- Main Workspace Layout ---- */
 .ws-layout {
-  display: grid;
-  grid-template-columns: 220px 1fr 280px;
-  grid-template-rows: 1fr;
-  /* Viewport minus: notch-nav (56px) + id-bar-top-padding (72px) + id-bar-content (~50px) + tabs (~38px) = ~216px */
-  height: calc(100vh - 216px);
-  max-width: 1400px;
+  display: flex;
+  /* Viewport minus: notch-nav (56px) + id-bar-top-padding (72px) + id-bar-content (~50px) + bottom-nav (~60px) = ~238px */
+  height: calc(100vh - 238px);
+  max-width: 1500px;
   margin: 0 auto;
   overflow: hidden;
 }
 
-/* Wide sections that don't need the 3-column split */
-.ws-layout--food,
-.ws-layout--notes {
-  grid-template-columns: 0 1fr 0;
-}
-.ws-layout--food .ws-left,
-.ws-layout--notes .ws-left,
-.ws-layout--food .ws-right,
-.ws-layout--notes .ws-right {
-  display: none;
-}
-
-/* Deviation and Cradle: narrow left, full-ish center */
-.ws-layout--deviation {
-  grid-template-columns: 180px 1fr 280px;
-}
-.ws-layout--cradle {
-  grid-template-columns: 200px 1fr 0;
-}
-.ws-layout--cradle .ws-right {
-  display: none;
-}
-
-/* ---- Panels ---- */
-.ws-panel {
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.ws-left {
+/* ---- Persistent Left Sidebar ---- */
+.ws-sidebar {
+  width: 280px;
+  flex-shrink: 0;
   border-right: 1px solid rgba(255,255,255,0.05);
-  padding: 20px 0;
-}
-
-.ws-center {
-  position: relative;
-  background: rgba(255,255,255,0.01);
-  overflow: hidden; /* canvas or content handles scroll internally */
-}
-
-/* Center content scroller (for non-3D sections) */
-#ws-center-content {
-  height: 100%;
+  background: var(--bg-primary);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px 28px;
+  padding: 24px 20px;
 }
 
-.ws-right {
-  border-left: 1px solid rgba(255,255,255,0.05);
-  padding: 20px 0;
-}
-
-/* ---- Shared panel utilities ---- */
 .ws-panel-title {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 0 18px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
-.ws-divider {
-  border: none;
-  border-top: 1px solid rgba(255,255,255,0.05);
-  margin: 16px 0;
+.ws-panel-title-secondary {
+  margin-top: 32px;
 }
 
-/* ---- Rating dots ---- */
+.ws-sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-stat-icon {
+  width: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.sidebar-stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sidebar-stat-value {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.sidebar-lo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.sidebar-lo-icon {
+  width: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.sidebar-lo-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-lo-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sidebar-lo-value {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.sidebar-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sidebar-btn:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+  color: var(--text-primary);
+}
+.sidebar-btn-icon {
+  opacity: 0.6;
+}
+
+/* Rating dots */
 .rating-dots {
   display: inline-flex;
   gap: 4px;
@@ -276,348 +290,95 @@
   border-color: var(--text-primary);
 }
 
-/* ============================================================
-   OVERVIEW SECTION
-   ============================================================ */
-
-/* Left: Loadout navigation */
-.overview-nav {
-  padding: 0;
+/* ---- Center Main Content ---- */
+.ws-main {
+  flex-grow: 1;
+  position: relative;
+  background: var(--bg-primary);
+  overflow: hidden; /* Canvas and SVGs handle internal layout */
 }
 
-.ov-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 18px;
-  background: none;
-  border: none;
-  border-left: 2px solid transparent;
-  color: inherit;
-  font-family: var(--font-main);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.15s;
-}
-.ov-nav-item:hover {
-  background: rgba(255,255,255,0.03);
-  border-left-color: rgba(255,255,255,0.15);
-}
-.ov-nav-icon {
-  font-size: 1rem;
-  opacity: 0.7;
-  flex-shrink: 0;
-  width: 20px;
-  text-align: center;
-}
-.ov-nav-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.ov-nav-label {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-.ov-nav-value {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 140px;
-}
-
-/* Center: Build summary */
-.ov-center {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.ov-build-desc {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 600px;
-}
-
-.ov-weapon-preview {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 16px;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 8px;
-}
-
-.ov-weapon-img-wrap {
-  flex-shrink: 0;
-  width: 140px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ov-weapon-img {
-  width: 100%;
+#ws-center-content {
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.8));
-}
-
-.ov-weapon-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ov-meta-label {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ov-meta-name {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.ov-meta-detail {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.ov-skin-bonus {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 6px;
-}
-
-.ov-sb-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.ov-sb-set {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.ov-sb-value {
-  font-size: 0.9rem;
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-/* Right: Build stats */
-.ov-stats-panel {
-  padding: 0 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.ov-stats-title {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 14px;
-}
-
-.ov-stat-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  gap: 12px;
-}
-
-.ov-stat-label {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.ov-stat-value {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-  text-align: right;
-}
-
-.ov-stat-tags {
-  align-items: flex-start;
-  flex-direction: column;
-}
-
-.ov-tags-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 32px 40px;
 }
 
 /* ============================================================
-   WEAPONS SECTION
+   BOTTOM NAVIGATION
    ============================================================ */
-
-/* Left: weapon selector */
-.weapon-selector {
-  padding-top: 4px;
+.ws-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: rgba(10,10,12,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
 }
 
-.weapon-sel-btn {
+.ws-bottom-nav-inner {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: stretch;
+  max-width: 1400px;
   width: 100%;
-  padding: 12px 18px;
+  padding: 0 2rem;
+  gap: 4px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.ws-bottom-nav-inner::-webkit-scrollbar { display: none; }
+
+.ws-bottom-tab {
+  flex: 1;
+  min-width: 110px;
   background: none;
   border: none;
-  border-left: 2px solid transparent;
-  color: inherit;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
   font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0 12px;
   cursor: pointer;
-  text-align: left;
   transition: all 0.15s;
-}
-.weapon-sel-btn:hover {
-  background: rgba(255,255,255,0.03);
-  border-left-color: rgba(255,255,255,0.12);
-}
-.weapon-sel-btn.active {
-  background: rgba(255,255,255,0.04);
-  border-left-color: var(--text-primary);
-}
-.weapon-sel-btn.active .weapon-sel-name { color: var(--text-primary); }
-
-.weapon-sel-label {
-  font-size: 0.65rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.weapon-sel-name {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-/* Center: weapon image stage */
-.weapon-center {
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-}
-
-.weapon-center--noimg {
-  color: var(--text-muted);
-  font-size: 0.88rem;
-}
-
-.weapon-img-stage {
-  max-width: 500px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.weapon-stage-img {
-  width: 100%;
-  max-height: 280px;
-  object-fit: contain;
-  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.9));
-  transition: filter 0.3s;
-}
-
-/* Right: weapon details */
-.weapon-detail-panel {
-  padding: 0 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.wdp-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 20px;
-  line-height: 1.3;
-}
-
-.wdp-field {
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-}
-
-.wdp-field-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 5px;
-}
-
-.wdp-field-value {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.wdp-mod {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  margin-top: 2px;
+  opacity: 0.7;
+}
+.ws-bottom-tab:hover {
+  opacity: 1;
+  background: rgba(255,255,255,0.02);
+}
+.ws-bottom-tab.active {
+  color: var(--accent-cyan);
+  opacity: 1;
+  border-bottom-color: var(--accent-cyan);
+  background: linear-gradient(to top, rgba(0, 229, 255, 0.05) 0%, transparent 40%);
 }
 
-.wdp-mod-img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+.ws-tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
 }
-
-.wdp-mod-name {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  font-weight: 500;
+.ws-bottom-tab.active .ws-tab-icon {
+  opacity: 1;
 }
 
 /* ============================================================
-   GEAR SECTION — 3D
+   GEAR SECTION — 3D & ANNOTATIONS
    ============================================================ */
 
 /* 3D wrapper */
@@ -625,13 +386,141 @@
   position: absolute;
   inset: 0;
   display: none; /* shown by JS in gear section */
+  background: transparent;
 }
 
 #gear-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  /* No pointer events if you only want rotation by clicking background?
+     Wait, OrbitControls attaches to the renderer domElement.
+     It should cover the whole area. */
 }
+
+/* SVG Overlay for Wires */
+.gear-svg-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Let clicks pass through to canvas */
+  z-index: 10;
+}
+
+.gear-wire {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.5;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.gear-wire-end {
+  fill: rgba(255, 255, 255, 0.6);
+}
+
+/* HTML Annotations Layer */
+.gear-annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Container is pass-through */
+  z-index: 20;
+}
+
+.gear-callout {
+  position: absolute;
+  pointer-events: auto; /* The callouts themselves can be hovered/clicked if needed */
+  transform: translate(-50%, -50%); /* Centered on their absolute coordinates */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Visual positioning is handled by JS but we can give them some layout rules */
+}
+
+/* Callout alignment variations */
+.gear-callout.align-left {
+  align-items: flex-end;
+}
+.gear-callout.align-left .gear-callout-title { text-align: right; }
+.gear-callout.align-left .gear-callout-fur { text-align: right; }
+
+.gear-callout.align-right {
+  align-items: flex-start;
+}
+.gear-callout.align-right .gear-callout-title { text-align: left; }
+.gear-callout.align-right .gear-callout-fur { text-align: left; }
+
+
+.gear-callout-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 2px;
+}
+
+.gear-callout-modbar {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  background: rgba(10, 10, 12, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 220px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.gear-callout-modimg-wrap {
+  width: 48px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.03);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gear-callout-modimg {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.gear-callout-ebadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #cba864; /* Gold color from reference */
+  color: #111;
+  font-size: 0.5rem;
+  font-weight: 800;
+  padding: 1px 3px;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.gear-callout-modname {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.gear-callout-fur {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 
 /* Loading overlay */
 .gear-loading {
@@ -642,7 +531,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  background: rgba(5,5,5,0.85);
+  background: transparent;
   z-index: 10;
   pointer-events: none;
 }
@@ -697,448 +586,256 @@
   border-color: rgba(255,255,255,0.2);
 }
 
-/* Hint bar */
-.gear-3d-hint-overlay {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  background: rgba(5,5,5,0.6);
-  padding: 5px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(255,255,255,0.06);
-  backdrop-filter: blur(8px);
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.5s;
-  z-index: 5;
-}
-.gear-3d-hint-overlay.hidden { opacity: 0; }
-
-/* Left: Equipment slots */
-.gear-slots-panel {
-  padding-top: 4px;
-}
-
-.gear-slot-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 18px;
-  background: none;
-  border: none;
-  border-left: 2px solid transparent;
-  color: inherit;
-  font-family: var(--font-main);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.15s;
-}
-.gear-slot-btn:hover {
-  background: rgba(255,255,255,0.03);
-  border-left-color: rgba(255,255,255,0.12);
-}
-.gear-slot-btn.active {
-  background: rgba(255,255,255,0.05);
-  border-left-color: var(--text-primary);
-}
-.gear-slot-btn.active .gear-slot-name { color: var(--text-primary); }
-
-.gear-slot-icon {
-  font-size: 1rem;
-  opacity: 0.7;
-  flex-shrink: 0;
-  width: 20px;
-  text-align: center;
-}
-
-.gear-slot-info {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.gear-slot-name {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.gear-slot-item {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 140px;
-}
-
-.gear-3d-hint {
-  padding: 12px 18px 0;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-
-/* Right: Gear item details */
-.gear-info-panel {
-  padding: 0 18px;
-}
-
-.gear-info-panel--empty {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.gear-hint-text {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  padding: 0 0 0 0;
-}
-
-.gi-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 18px;
-  line-height: 1.3;
-}
-
-.gi-section {
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-}
-
-.gi-section--boss {
-  margin-top: 4px;
-}
-
-.gi-section-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.gi-value {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.gi-mod {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gi-mod-img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  flex-shrink: 0;
-}
-
-.gi-mod-name {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
 
 /* ============================================================
-   DEVIATION SECTION
+   OTHER SECTIONS (Overview, Weapons, Deviation, Cradle, Food, Notes)
    ============================================================ */
 
-.dev-left {
-  padding: 0 18px;
-}
+/* Reusing some styles from the previous workspace for these sections */
 
-.dev-name-large {
+.ov-build-desc {
   font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  line-height: 1.4;
-  margin-top: 4px;
-}
-
-.dev-center {
-  height: 100%;
-  overflow-y: auto;
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
-}
-
-.dev-img-wrap {
-  max-width: 100%;
-}
-
-.dev-img {
-  max-width: 100%;
-  max-height: 340px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
-.dev-traits-label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-}
-
-.dev-traits-img {
-  max-width: 100%;
-  border-radius: 6px;
-}
-
-.dev-info-panel {
-  padding: 0 18px;
-}
-
-.dev-desc {
-  font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.7;
-  margin-bottom: 18px;
+  max-width: 600px;
+  margin-bottom: 32px;
 }
 
-.dev-field {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+/* Weapons */
+.weapons-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 
-.dev-field-label {
-  font-size: 0.65rem;
+.weapon-card-ws {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 32px;
+}
+
+.weapon-card-img-wrap {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.weapon-card-img {
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6));
+}
+
+.weapon-card-info {
+  flex-grow: 1;
+}
+
+.weapon-card-label {
+  font-size: 0.7rem;
   font-weight: 700;
+  color: var(--accent-cyan);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
-.dev-field-value {
-  font-size: 0.85rem;
+.weapon-card-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.weapon-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.wcg-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wcg-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.wcg-value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.wcg-mod {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.wcg-mod-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+
+/* Deviation */
+.dev-ws-layout {
+  display: flex;
+  gap: 40px;
+}
+.dev-ws-img-col {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dev-ws-img {
+  width: 100%;
+  border-radius: 8px;
+}
+.dev-ws-info-col {
+  flex-grow: 1;
+  max-width: 600px;
+}
+.dev-ws-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.dev-ws-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+.dev-ws-field {
+  margin-bottom: 16px;
+}
+.dev-ws-flabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.dev-ws-fvalue {
+  font-size: 0.9rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }
 
-/* ============================================================
-   CRADLE SECTION
-   ============================================================ */
-
-.cradle-left {
-  padding: 0 18px;
+/* Cradle */
+.cradle-ws-layout {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
+  max-width: 800px;
 }
-
-.cradle-nodes-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.cradle-ws-nodes-label {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-muted);
-  margin-top: 6px;
 }
-
-.cradle-nodes-display {
-  font-size: 1.1rem;
+.cradle-ws-nodes-display {
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: 0.02em;
 }
-
-.cradle-node-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.cradle-node-item {
-  padding: 8px 10px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.cradle-node-name {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.cradle-node-desc {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.cradle-center {
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-.cradle-img {
+.cradle-ws-img {
   max-width: 100%;
-  border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.08);
 }
 
-/* ============================================================
-   FOOD SECTION
-   ============================================================ */
-
+/* Food & Notes reuse the same simple list styles */
 .food-workspace {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 32px;
-  max-width: 700px;
+  max-width: 800px;
 }
-
 .food-group-heading {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
-
 .food-item {
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid rgba(255,255,255,0.04);
 }
-
 .food-item-name {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
-
 .food-item-buff {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin-top: 3px;
+  margin-top: 4px;
   line-height: 1.5;
 }
-
-/* ============================================================
-   NOTES SECTION
-   ============================================================ */
 
 .notes-workspace {
   max-width: 720px;
 }
-
 .notes-title {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
-
-.notes-list-ws {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
 .note-item-ws {
   display: flex;
-  gap: 18px;
-  padding: 14px 0;
+  gap: 20px;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(255,255,255,0.04);
   align-items: flex-start;
 }
-
 .note-num {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   font-weight: 700;
   letter-spacing: 0.05em;
   flex-shrink: 0;
-  padding-top: 2px;
+  padding-top: 3px;
   font-family: var(--font-mono);
   min-width: 24px;
 }
-
 .note-text-ws {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
   line-height: 1.7;
 }
-
-/* ============================================================
-   EMPTY / ERROR STATES
-   ============================================================ */
 
 .no-data-center {
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
   text-align: center;
   padding: 40px;
-}
-
-/* ============================================================
-   RELATED BUILDS (below workspace)
-   ============================================================ */
-
-.related-section {
-  padding: 3rem 0 4rem;
-  border-top: 1px solid rgba(255,255,255,0.05);
-}
-
-/* ============================================================
-   ADMIN ACTIONS
-   ============================================================ */
-
-#admin-actions-slot {
-  max-width: 1400px;
-  margin: 12px auto 0;
-  padding: 0 2rem;
-}
-
-.admin-panel {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: rgba(239,68,68,0.05);
-  border: 1px solid rgba(239,68,68,0.15);
-  border-radius: 6px;
 }
 
 /* ============================================================
@@ -1149,68 +846,69 @@
   .build-page-body { overflow: visible; }
 
   .ws-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
+    flex-direction: column;
     height: auto;
     overflow: visible;
+    padding-bottom: 80px; /* space for bottom nav */
   }
 
-  .ws-layout--food,
-  .ws-layout--notes {
-    grid-template-columns: 1fr;
-  }
-  .ws-layout--food .ws-left,
-  .ws-layout--notes .ws-left,
-  .ws-layout--food .ws-right,
-  .ws-layout--notes .ws-right,
-  .ws-layout--cradle .ws-right {
-    display: none;
-  }
-
-  .ws-left, .ws-right {
-    border: none;
+  .ws-sidebar {
+    width: 100%;
+    border-right: none;
     border-bottom: 1px solid rgba(255,255,255,0.05);
-    padding: 16px 0;
-    overflow: visible;
+    padding: 20px;
   }
 
-  .ws-center {
-    min-height: 300px;
+  .ws-main {
+    min-height: 500px;
     overflow: visible;
   }
 
   #ws-center-content {
     height: auto;
     overflow: visible;
+    padding: 20px;
   }
 
   #gear-3d-wrapper {
     position: relative;
-    height: 60vw;
-    min-height: 280px;
-    max-height: 400px;
+    height: 70vh;
+    min-height: 400px;
   }
 
-  .weapon-center { padding: 20px; min-height: 200px; }
-  .weapon-stage-img { max-height: 180px; }
-
-  .build-id-inner {
-    flex-direction: column;
-    align-items: flex-start;
+  /* On mobile, reflow the callouts to be static below the character, or hidden? 
+     The instructions say: "Do NOT try to squeeze six callouts around the character.
+     Reflow the composition naturally. The character remains the focus and the callouts 
+     can stack around/below it..." 
+     Let's make them position: static, stack them at the bottom. */
+  .gear-annotations {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
+    justify-content: center;
+    padding: 20px;
+    pointer-events: auto;
   }
-
-  .ws-layout--gear { grid-template-columns: 1fr; }
-  .ws-layout--deviation { grid-template-columns: 1fr; }
-
-  .dev-center { padding: 16px; }
+  .gear-callout {
+    position: static !important; /* override inline styles */
+    transform: none !important;
+    align-items: center !important;
+  }
+  .gear-callout-title, .gear-callout-fur {
+    text-align: center !important;
+  }
+  /* Hide the SVG wires on mobile since layout is stacked */
+  .gear-svg-overlay {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
   .build-id-name { font-size: 1.3rem; }
-  .ws-tab { padding: 10px 12px; font-size: 0.78rem; }
-  .ws-panel-title { padding: 0 14px; }
-  .gear-slot-btn, .weapon-sel-btn, .ov-nav-item { padding: 10px 14px; }
-  .wdp-name, .gi-name { font-size: 0.95rem; }
-  .dev-img { max-height: 240px; }
+  .ws-bottom-tab { min-width: 80px; font-size: 0.65rem; padding: 0 8px; flex-direction: column; gap: 4px; }
+  .ws-tab-icon { margin-top: 4px; }
+  .dev-ws-layout { flex-direction: column; }
+  .weapon-card-ws { flex-direction: column; align-items: flex-start; gap: 20px; padding: 20px; }
+  .weapon-card-img-wrap { width: 100%; max-width: 260px; }
 }

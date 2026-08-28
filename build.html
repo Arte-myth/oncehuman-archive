@@ -28,54 +28,85 @@
     </div>
   </div>
 
-  <!-- Section Tabs -->
-  <nav class="ws-tabs" id="ws-tabs">
-    <div class="ws-tabs-inner">
-      <button class="ws-tab active" data-section="overview">Overview</button>
-      <button class="ws-tab" data-section="weapons">Weapons</button>
-      <button class="ws-tab" data-section="gear">Gear</button>
-      <button class="ws-tab" data-section="deviation">Deviation</button>
-      <button class="ws-tab" data-section="cradle">Cradle</button>
-      <button class="ws-tab" data-section="food">Food</button>
-      <button class="ws-tab" data-section="notes">Notes</button>
-    </div>
-  </nav>
-
-  <!-- Main workspace: left / center / right -->
+  <!-- Main workspace: left sidebar + center main content -->
   <div class="ws-layout" id="ws-layout">
 
-    <!-- Left panel -->
-    <div class="ws-panel ws-left" id="ws-left"></div>
+    <!-- Persistent Left Sidebar -->
+    <aside class="ws-sidebar" id="ws-sidebar"></aside>
 
-    <!-- Center panel -->
-    <div class="ws-panel ws-center" id="ws-center">
-
+    <!-- Center Main Content -->
+    <main class="ws-main" id="ws-main">
+      
       <!-- 3D Gear viewer (shown only in Gear section) -->
       <div id="gear-3d-wrapper">
         <canvas id="gear-canvas"></canvas>
+        <svg id="gear-svg-overlay" class="gear-svg-overlay"></svg>
+        <div id="gear-annotations" class="gear-annotations"></div>
         <div class="gear-loading" id="gear-loading">
           <div class="gear-loading-ring"></div>
           <div class="gear-loading-text" id="gear-loading-text">Loading model…</div>
         </div>
         <div class="gear-3d-ui">
-          <button class="gear-ctrl-btn" id="gear-reset-cam" title="Reset camera view">
+          <button class="gear-ctrl-btn" id="gear-reset-cam" title="Reset Rotation">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
-        </div>
-        <div class="gear-3d-hint-overlay" id="gear-3d-hint">
-          <span>Drag to rotate · Scroll to zoom · Click to inspect</span>
         </div>
       </div>
 
       <!-- Regular content (all non-Gear sections) -->
       <div id="ws-center-content"></div>
 
-    </div>
-
-    <!-- Right panel -->
-    <div class="ws-panel ws-right" id="ws-right"></div>
+    </main>
 
   </div><!-- /ws-layout -->
+
+  <!-- Bottom Navigation -->
+  <nav class="ws-bottom-nav" id="ws-bottom-nav">
+    <div class="ws-bottom-nav-inner">
+      <button class="ws-bottom-tab" data-section="overview">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </span>
+        OVERVIEW
+      </button>
+      <button class="ws-bottom-tab" data-section="weapons">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h5v5"></path><path d="M19.5 4 4 19.5"></path></svg>
+        </span>
+        WEAPONS
+      </button>
+      <button class="ws-bottom-tab active" data-section="gear">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+        </span>
+        GEAR
+      </button>
+      <button class="ws-bottom-tab" data-section="deviation">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+        DEVIATION
+      </button>
+      <button class="ws-bottom-tab" data-section="cradle">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+        </span>
+        CRADLE
+      </button>
+      <button class="ws-bottom-tab" data-section="food">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+        FOOD
+      </button>
+      <button class="ws-bottom-tab" data-section="notes">
+        <span class="ws-tab-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        NOTES
+      </button>
+    </div>
+  </nav>
 
 </div><!-- /build-shell -->
 

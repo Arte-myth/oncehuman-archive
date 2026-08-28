@@ -1,6 +1,6 @@
 // ============================================================
 // Once Human Build Archive — Interactive Loadout Workspace
-// build-workspace.js — Section controller + Three.js 3D viewer
+// build-workspace.js — Layout controller + Three.js 3D viewer
 // ============================================================
 
 (function () {
@@ -10,9 +10,7 @@
   // STATE
   // --------------------------------------------------------
   var currentBuild    = null;
-  var currentSection  = 'overview';
-  var selectedSlot    = null;   // Gear slot name
-  var selectedWeapon  = 'primary';
+  var currentSection  = 'gear'; // Gear is default
 
   // Three.js handles
   var THREE           = null;
@@ -23,30 +21,21 @@
   var threeModel      = null;
   var threeAnimMixer  = null;
   var threeClock      = null;
-  var gearMeshMap     = {};   // materialName -> [mesh, ...]
-  var cameraTargetPos = null;
-  var cameraTargetLook= null;
   var modelLoaded     = false;
 
-  // Equipment slot -> material names in the GLB
-  var SLOT_MATERIALS = {
-    'Helmet': ['Mark_Helmet1'],
-    'Mask':   ['Mark_SunGlusses_Glus', 'Mark_HeadMasked'],
-    'Chest':  ['Mark_Kitel_1'],
-    'Pants':  ['Mark_Pants_1'],
-    'Gloves': ['Mark_Gloves_1'],
-    'Boots':  ['Mark_Boots_2'],
-  };
+  // Annotations setup
+  var annotationsData = []; // populated from build.gear
+  var bonesCache      = {};
 
-  // Camera pos + look-at target per slot
-  var SLOT_CAM = {
-    'Helmet': { pos: [0, 1.72, 1.7],   look: [0, 1.60, 0] },
-    'Mask':   { pos: [0, 1.72, 1.7],   look: [0, 1.60, 0] },
-    'Chest':  { pos: [0, 1.22, 1.8],   look: [0, 1.10, 0] },
-    'Pants':  { pos: [0, 0.72, 2.1],   look: [0, 0.68, 0] },
-    'Gloves': { pos: [0.5, 0.98, 1.9], look: [0, 0.85, 0] },
-    'Boots':  { pos: [0, 0.18, 2.0],   look: [0, 0.08, 0] },
-    'default':{ pos: [0, 0.90, 3.0],   look: [0, 0.90, 0] },
+  // Hardcoded UI layout for the 6 standard slots on desktop
+  // These dictate where the HTML callouts float on screen.
+  var CALLOUT_LAYOUT = {
+    'Helmet': { side: 'left',  left: '18%', top: '22%', boneName: 'CC_Base_Head' },
+    'Mask':   { side: 'right', right: '18%', top: '22%', boneName: 'CC_Base_Head' },
+    'Chest':  { side: 'right', right: '15%', top: '42%', boneName: 'CC_Base_Spine02' },
+    'Gloves': { side: 'left',  left: '15%', top: '50%', boneName: 'CC_Base_L_Hand' },
+    'Pants':  { side: 'right', right: '18%', top: '65%', boneName: 'CC_Base_L_Thigh' },
+    'Boots':  { side: 'left',  left: '18%', top: '78%', boneName: 'CC_Base_L_Foot' },
   };
 
   // --------------------------------------------------------
@@ -66,22 +55,17 @@
       footSlot.innerHTML = renderFooter();
     }
 
-    // Fetch community builds
     if (typeof window.fetchCommunityBuilds === 'function') {
       await window.fetchCommunityBuilds();
     }
 
-    // Get build id
     var params  = new URLSearchParams(window.location.search);
     var buildId = params.get('id');
-
     if (!buildId) { window.location.href = 'index.html'; return; }
 
     var build = BUILDS.find(function (b) { return b.id === buildId; });
-
     if (!build) {
-      var center = document.getElementById('ws-center-content');
-      if (center) center.innerHTML =
+      document.getElementById('ws-center-content').innerHTML =
         '<div class="no-data-center"><div><h2>Build not found</h2>' +
         '<p style="margin:1rem 0;color:var(--text-muted)">The requested build does not exist.</p>' +
         '<a href="builds.html" class="btn btn-primary">Back to Archive</a></div></div>';
@@ -93,17 +77,14 @@
 
     initWorkspace(build);
 
-    // Admin actions (from build.js)
+    // Admin & Related
     if (typeof window.renderAdminActions === 'function') {
       window.renderAdminActions(build);
     }
     document.addEventListener('authReady', function () {
-      if (typeof window.renderAdminActions === 'function') {
-        window.renderAdminActions(build);
-      }
+      if (typeof window.renderAdminActions === 'function') window.renderAdminActions(build);
     });
 
-    // Related builds (renderRelated comes from build.js; renderBuildCard from home.js)
     var relatedSlot = document.getElementById('related-slot');
     if (relatedSlot && typeof renderRelated === 'function') {
       relatedSlot.innerHTML = renderRelated(build.id);
@@ -116,8 +97,9 @@
   // --------------------------------------------------------
   function initWorkspace(build) {
     renderIdentityBar(build);
-    initTabs(build);
-    showSection('overview', build);
+    renderSidebar(build);
+    initBottomNav(build);
+    showSection('gear', build); // Gear is default
   }
 
   // --------------------------------------------------------
@@ -127,20 +109,16 @@
     var bar = document.getElementById('build-id-bar');
     if (!bar) return;
 
-    var badgesHtml = (typeof renderElementBadge === 'function')
-      ? renderElementBadge(build.element) : '';
+    var badgesHtml = (typeof renderElementBadge === 'function') ? renderElementBadge(build.element) : '';
     var tagsHtml = (build.tags || []).slice(0, 3)
-      .map(function (t) { return '<span class="build-tag">' + t + '</span>'; })
-      .join('');
+      .map(function (t) { return '<span class="build-tag">' + t + '</span>'; }).join('');
 
     bar.innerHTML =
       '<div class="build-id-inner">' +
         '<div class="build-id-left">' +
           '<div class="build-id-breadcrumb">' +
-            '<a href="builds.html">Archive</a>' +
-            '<span>›</span>' +
-            '<span>' + build.category + '</span>' +
-            '<span>›</span>' +
+            '<a href="builds.html">Archive</a><span>›</span>' +
+            '<span>' + build.category + '</span><span>›</span>' +
             '<span class="build-id-current">' + build.weaponName + '</span>' +
           '</div>' +
           '<div class="build-id-title-row">' +
@@ -150,159 +128,67 @@
           '</div>' +
           (build.author ? '<div class="build-id-author">by ' + build.author + '</div>' : '') +
         '</div>' +
-        '<div>' +
-          '<a href="builds.html" class="id-bar-btn">← Archive</a>' +
-        '</div>' +
+        '<div><a href="builds.html" class="id-bar-btn">← Archive</a></div>' +
       '</div>';
   }
 
   // --------------------------------------------------------
-  // TABS
+  // LEFT SIDEBAR (Persistent)
   // --------------------------------------------------------
-  function initTabs(build) {
-    var tabs = document.querySelectorAll('.ws-tab');
-    tabs.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        tabs.forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        showSection(btn.dataset.section, build);
-      });
-    });
-  }
-
-  // Allow other code to switch sections programmatically
-  window.switchToSection = function (section) {
-    var btn = document.querySelector('.ws-tab[data-section="' + section + '"]');
-    if (btn) btn.click();
-  };
-
-  // --------------------------------------------------------
-  // SECTION SWITCHING
-  // --------------------------------------------------------
-  function showSection(section, build) {
-    currentSection = section;
-
-    var wsLeft          = document.getElementById('ws-left');
-    var wsCenter        = document.getElementById('ws-center');
-    var wsCenterContent = document.getElementById('ws-center-content');
-    var wsRight         = document.getElementById('ws-right');
-    var gear3dWrapper   = document.getElementById('gear-3d-wrapper');
-    var wsLayout        = document.getElementById('ws-layout');
-
-    // Reset
-    if (gear3dWrapper) gear3dWrapper.style.display = 'none';
-    if (wsCenterContent) { wsCenterContent.style.display = 'block'; wsCenterContent.innerHTML = ''; }
-    if (wsLeft)  wsLeft.innerHTML  = '';
-    if (wsRight) wsRight.innerHTML = '';
-
-    // Update layout class
-    wsLayout.className = 'ws-layout ws-layout--' + section;
-
-    switch (section) {
-      case 'overview':  renderOverview(build, wsLeft, wsCenterContent, wsRight);   break;
-      case 'weapons':   renderWeapons(build, wsLeft, wsCenterContent, wsRight);    break;
-      case 'gear':      renderGear(build, wsLeft, wsCenter, wsCenterContent, wsRight, gear3dWrapper); break;
-      case 'deviation': renderDeviation(build, wsLeft, wsCenterContent, wsRight);  break;
-      case 'cradle':    renderCradle(build, wsLeft, wsCenterContent, wsRight);     break;
-      case 'food':      renderFood(build, wsLeft, wsCenterContent, wsRight);       break;
-      case 'notes':     renderNotes(build, wsLeft, wsCenterContent, wsRight);      break;
-    }
-  }
-
-  // --------------------------------------------------------
-  // OVERVIEW
-  // --------------------------------------------------------
-  function renderOverview(build, left, center, right) {
-    var gearSetName = '';
-    if (build.gearsUsed && build.gearsUsed.length) {
-      gearSetName = build.gearsUsed.map(function (g) { return g.text; }).join(' + ');
-    } else {
-      gearSetName = 'Custom Set';
-    }
-
-    left.innerHTML =
-      '<div class="overview-nav">' +
-        '<div class="ws-panel-title">Loadout</div>' +
-        navItem('⚔', 'Primary Weapon', build.primaryWeapon.name, 'weapons') +
-        navItem('🔫', 'Secondary Weapon', build.secondaryWeapon.name, 'weapons') +
-        navItem('🦺', 'Gear Set', gearSetName, 'gear') +
-        navItem('🦋', 'Deviation', build.deviation.name, 'deviation') +
-        (build.cradleNodes ? navItem('⬡', 'Cradle Nodes', build.cradleNodes, 'cradle') : '') +
-      '</div>';
-
-    var weaponImgHtml = '';
-    if (build.primaryWeapon.image) {
-      weaponImgHtml =
-        '<div class="ov-weapon-img-wrap">' +
-          '<img src="' + build.primaryWeapon.image + '" alt="' + build.primaryWeapon.name + '"' +
-          ' class="ov-weapon-img" onerror="this.parentElement.style.display=\'none\'">' +
-        '</div>';
-    }
-
-    var skinBonusHtml = '';
-    if (build.skinBonus && build.skinBonus.set) {
-      skinBonusHtml =
-        '<div class="ov-skin-bonus">' +
-          '<span class="ov-sb-label">Skin Bonus</span>' +
-          '<span class="ov-sb-set">' + build.skinBonus.set + '</span>' +
-          '<span class="ov-sb-value">' + build.skinBonus.bonus + '</span>' +
-        '</div>';
-    }
-
-    center.innerHTML =
-      '<div class="ov-center">' +
-        (build.shortDesc ? '<div class="ov-build-desc">' + build.shortDesc + '</div>' : '') +
-        '<div class="ov-weapon-preview">' +
-          weaponImgHtml +
-          '<div class="ov-weapon-meta">' +
-            '<div class="ov-meta-label">Primary Weapon</div>' +
-            '<div class="ov-meta-name">' + build.primaryWeapon.name + '</div>' +
-            '<div class="ov-meta-detail">' + build.primaryWeapon.calibration +
-              ' · ' + build.primaryWeapon.attribute + '</div>' +
-          '</div>' +
-        '</div>' +
-        skinBonusHtml +
-      '</div>';
+  function renderSidebar(build) {
+    var sidebar = document.getElementById('ws-sidebar');
+    if (!sidebar) return;
 
     var badge = (typeof renderElementBadge === 'function') ? renderElementBadge(build.element) : '';
-    var tagsHtml = (build.tags || []).map(function (t) {
-      return '<span class="build-tag">' + t + '</span>';
-    }).join('');
+    
+    var gearSetName = 'Custom Set';
+    if (build.gearsUsed && build.gearsUsed.length) {
+      gearSetName = build.gearsUsed.map(function (g) { return g.text; }).join(' + ');
+    }
 
-    right.innerHTML =
-      '<div class="ov-stats-panel">' +
-        '<div class="ov-stats-title">Build Info</div>' +
-        (build.author ? statRow('Author', build.author) : '') +
-        '<div class="ov-stat-row"><span class="ov-stat-label">Element</span>' + badge + '</div>' +
-        statRow('Category', build.category) +
-        (build.difficulty ? '<div class="ov-stat-row"><span class="ov-stat-label">Difficulty</span>' +
-          '<span class="ov-stat-value">' + renderDots(build.difficulty, 5) + '</span></div>' : '') +
-        (build.dps ? '<div class="ov-stat-row"><span class="ov-stat-label">DPS</span>' +
-          '<span class="ov-stat-value">' + renderDots(build.dps, 5) + '</span></div>' : '') +
-        (build.survivability ? '<div class="ov-stat-row"><span class="ov-stat-label">Survivability</span>' +
-          '<span class="ov-stat-value">' + renderDots(build.survivability, 5) + '</span></div>' : '') +
-        (build.tags && build.tags.length ?
-          '<div class="ov-stat-row ov-stat-tags">' +
-            '<span class="ov-stat-label">Tags</span>' +
-            '<div class="ov-tags-wrap">' + tagsHtml + '</div>' +
-          '</div>' : '') +
+    sidebar.innerHTML =
+      '<div class="ws-sidebar-group">' +
+        '<div class="ws-panel-title">Build Summary</div>' +
+        sidebarStatRow('Weapon Type', build.category, '🔫') +
+        sidebarStatRow('Element', badge, '✨') +
+        sidebarStatRow('Focus', build.focus || build.difficulty + ' / 5', '🎯') +
+        sidebarStatRow('Author', build.author || 'Unknown', '👤') +
+        sidebarStatRow('Rating', renderDots(build.difficulty || 4, 5), '⭐') +
+      '</div>' +
+
+      '<div class="ws-sidebar-group" style="margin-top: 32px;">' +
+        '<div class="ws-panel-title">Loadout Overview</div>' +
+        sidebarLoRow('Primary Weapon', build.primaryWeapon.name, '⚔') +
+        sidebarLoRow('Secondary Weapon', build.secondaryWeapon.name, '🔫') +
+        sidebarLoRow('Gear Set', gearSetName, '🦺') +
+        sidebarLoRow('Deviation', build.deviation.name, '🦋') +
+        (build.cradleNodes ? sidebarLoRow('Cradle', build.cradleNodes, '⬡') : '') +
+      '</div>' +
+      
+      '<div class="sidebar-actions">' +
+        '<button class="sidebar-btn" onclick="navigator.clipboard.writeText(window.location.href); alert(\'Link copied!\')">' +
+          'Copy Build Link <span class="sidebar-btn-icon">↗</span>' +
+        '</button>' +
       '</div>';
   }
 
-  function navItem(icon, label, value, section) {
-    return '<button class="ov-nav-item" onclick="window.switchToSection(\'' + section + '\')">' +
-      '<span class="ov-nav-icon">' + icon + '</span>' +
-      '<div class="ov-nav-content">' +
-        '<div class="ov-nav-label">' + label + '</div>' +
-        '<div class="ov-nav-value">' + truncate(value, 28) + '</div>' +
+  function sidebarStatRow(label, value, icon) {
+    return '<div class="sidebar-stat-row">' +
+      '<span class="sidebar-stat-icon">' + icon + '</span>' +
+      '<div class="sidebar-stat-content">' +
+        '<div class="sidebar-stat-label">' + label + '</div>' +
+        '<div class="sidebar-stat-value">' + value + '</div>' +
       '</div>' +
-    '</button>';
+    '</div>';
   }
 
-  function statRow(label, value) {
-    return '<div class="ov-stat-row">' +
-      '<span class="ov-stat-label">' + label + '</span>' +
-      '<span class="ov-stat-value">' + value + '</span>' +
+  function sidebarLoRow(label, value, icon) {
+    return '<div class="sidebar-lo-item">' +
+      '<span class="sidebar-lo-icon">' + icon + '</span>' +
+      '<div class="sidebar-lo-content">' +
+        '<div class="sidebar-lo-label">' + label + '</div>' +
+        '<div class="sidebar-lo-value" title="' + value + '">' + value + '</div>' +
+      '</div>' +
     '</div>';
   }
 
@@ -314,212 +200,161 @@
     return html + '</span>';
   }
 
-  function truncate(str, n) {
-    if (!str) return '';
-    return str.length > n ? str.slice(0, n) + '…' : str;
+  // --------------------------------------------------------
+  // BOTTOM NAVIGATION
+  // --------------------------------------------------------
+  function initBottomNav(build) {
+    var tabs = document.querySelectorAll('.ws-bottom-tab');
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tabs.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        showSection(btn.dataset.section, build);
+      });
+    });
+  }
+
+  // --------------------------------------------------------
+  // SECTION SWITCHING
+  // --------------------------------------------------------
+  function showSection(section, build) {
+    currentSection = section;
+
+    var wsCenterContent = document.getElementById('ws-center-content');
+    var gear3dWrapper   = document.getElementById('gear-3d-wrapper');
+
+    // Reset
+    if (gear3dWrapper) gear3dWrapper.style.display = 'none';
+    if (wsCenterContent) { wsCenterContent.style.display = 'block'; wsCenterContent.innerHTML = ''; }
+
+    switch (section) {
+      case 'overview':  renderOverview(build, wsCenterContent);   break;
+      case 'weapons':   renderWeapons(build, wsCenterContent);    break;
+      case 'gear':      renderGear(build, wsCenterContent, gear3dWrapper); break;
+      case 'deviation': renderDeviation(build, wsCenterContent);  break;
+      case 'cradle':    renderCradle(build, wsCenterContent);     break;
+      case 'food':      renderFood(build, wsCenterContent);       break;
+      case 'notes':     renderNotes(build, wsCenterContent);      break;
+    }
+  }
+
+  // --------------------------------------------------------
+  // OVERVIEW (Main Panel version)
+  // --------------------------------------------------------
+  function renderOverview(build, center) {
+    var weaponImgHtml = build.primaryWeapon.image ?
+      '<img src="' + build.primaryWeapon.image + '" alt="' + build.primaryWeapon.name + '"' +
+      ' style="max-height: 200px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));">' : '';
+
+    center.innerHTML =
+      '<div class="ov-build-desc">' + (build.shortDesc || build.buildName) + '</div>' +
+      '<div style="text-align:center; padding: 40px;">' + weaponImgHtml + '</div>';
   }
 
   // --------------------------------------------------------
   // WEAPONS
   // --------------------------------------------------------
-  function renderWeapons(build, left, center, right) {
-    left.innerHTML =
-      '<div class="weapon-selector">' +
-        '<div class="ws-panel-title">Weapons</div>' +
-        '<button class="weapon-sel-btn ' + (selectedWeapon === 'primary' ? 'active' : '') +
-          '" data-weapon="primary">' +
-          '<span class="weapon-sel-label">Primary</span>' +
-          '<span class="weapon-sel-name">' + build.primaryWeapon.name + '</span>' +
-        '</button>' +
-        '<button class="weapon-sel-btn ' + (selectedWeapon === 'secondary' ? 'active' : '') +
-          '" data-weapon="secondary">' +
-          '<span class="weapon-sel-label">Secondary</span>' +
-          '<span class="weapon-sel-name">' + build.secondaryWeapon.name + '</span>' +
-        '</button>' +
-      '</div>';
-
-    left.querySelectorAll('.weapon-sel-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        selectedWeapon = btn.dataset.weapon;
-        left.querySelectorAll('.weapon-sel-btn').forEach(function (b) {
-          b.classList.remove('active');
-        });
-        btn.classList.add('active');
-        var w = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
-        updateWeaponCenter(w, center);
-        updateWeaponRight(w, right);
-      });
-    });
-
-    var initial = selectedWeapon === 'primary' ? build.primaryWeapon : build.secondaryWeapon;
-    updateWeaponCenter(initial, center);
-    updateWeaponRight(initial, right);
+  function renderWeapons(build, center) {
+    center.innerHTML = '<div class="weapons-layout">' +
+      createWeaponCard(build.primaryWeapon, 'Primary') +
+      createWeaponCard(build.secondaryWeapon, 'Secondary') +
+    '</div>';
   }
 
-  function updateWeaponCenter(weapon, center) {
-    if (weapon.image) {
-      center.innerHTML =
-        '<div class="weapon-center">' +
-          '<div class="weapon-img-stage">' +
-            '<img src="' + weapon.image + '" alt="' + weapon.name +
-            '" class="weapon-stage-img" onerror="this.parentElement.style.display=\'none\'">' +
-          '</div>' +
-        '</div>';
-    } else {
-      center.innerHTML = '<div class="weapon-center weapon-center--noimg">No image available</div>';
-    }
-  }
+  function createWeaponCard(w, label) {
+    var modHtml = w.modImage ?
+      '<div class="wcg-mod"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img">' +
+      '<span>' + w.mod + '</span></div>' :
+      '<div class="wcg-value">' + (w.mod || '—') + '</div>';
 
-  function updateWeaponRight(weapon, right) {
-    var modHtml;
-    if (weapon.modImage) {
-      modHtml = '<div class="wdp-mod">' +
-        '<img src="' + weapon.modImage + '" alt="' + weapon.mod + '" class="wdp-mod-img"' +
-        ' onerror="this.style.display=\'none\'">' +
-        '<span class="wdp-mod-name">' + weapon.mod + '</span>' +
-      '</div>';
-    } else {
-      modHtml = '<div class="wdp-field-value">' + (weapon.mod || '—') + '</div>';
-    }
-
-    right.innerHTML =
-      '<div class="weapon-detail-panel">' +
-        '<div class="wdp-name">' + weapon.name + '</div>' +
-        '<div class="wdp-field">' +
-          '<div class="wdp-field-label">Calibration</div>' +
-          '<div class="wdp-field-value">' + weapon.calibration + '</div>' +
+    return '<div class="weapon-card-ws">' +
+      '<div class="weapon-card-img-wrap">' +
+        (w.image ? '<img src="' + w.image + '" class="weapon-card-img">' : '') +
+      '</div>' +
+      '<div class="weapon-card-info">' +
+        '<div class="weapon-card-label">' + label + '</div>' +
+        '<div class="weapon-card-name">' + w.name + '</div>' +
+        '<div class="weapon-card-grid">' +
+          '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
+          '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
+          '<div class="wcg-item"><div class="wcg-label">Mod</div>' + modHtml + '</div>' +
         '</div>' +
-        '<div class="wdp-field">' +
-          '<div class="wdp-field-label">Attribute</div>' +
-          '<div class="wdp-field-value">' + weapon.attribute + '</div>' +
-        '</div>' +
-        '<div class="wdp-field">' +
-          '<div class="wdp-field-label">Weapon Mod</div>' +
-          modHtml +
-        '</div>' +
-      '</div>';
+      '</div>' +
+    '</div>';
   }
 
   // --------------------------------------------------------
-  // GEAR — 3D Interactive
+  // GEAR — 3D INTERACTIVE ANNOTATIONS
   // --------------------------------------------------------
-  function renderGear(build, left, wsCenter, centerContent, right, gear3dWrapper) {
-    // Show 3D canvas, hide regular content div
+  function renderGear(build, centerContent, gear3dWrapper) {
     gear3dWrapper.style.display = 'block';
     centerContent.style.display = 'none';
 
-    var slots = build.gear || [];
-
-    // Build left panel (slot buttons)
-    var slotsHtml = '<div class="gear-slots-panel"><div class="ws-panel-title">Equipment</div>';
-    slots.forEach(function (g) {
-      var isActive = selectedSlot === g.slot;
-      slotsHtml +=
-        '<button class="gear-slot-btn' + (isActive ? ' active' : '') +
-        '" data-slot="' + g.slot + '">' +
-          '<span class="gear-slot-icon">' + (g.icon || '') + '</span>' +
-          '<div class="gear-slot-info">' +
-            '<span class="gear-slot-name">' + g.slot + '</span>' +
-            '<span class="gear-slot-item">' + (g.name || g.slot) + '</span>' +
-          '</div>' +
-        '</button>';
-    });
-    slotsHtml += '<div class="gear-3d-hint">Click a slot or the model to inspect</div></div>';
-    left.innerHTML = slotsHtml;
-
-    // Right: empty until slot selected
-    renderGearRightEmpty(right);
-
-    // If a slot was already selected, reselect it
-    if (selectedSlot) {
-      var prevItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
-      if (prevItem) {
-        renderGearRight(prevItem, right);
-        var activeBtn = left.querySelector('[data-slot="' + selectedSlot + '"]');
-        if (activeBtn) activeBtn.classList.add('active');
-      }
-    }
-
-    // Slot click handlers
-    left.querySelectorAll('.gear-slot-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
-          b.classList.remove('active');
-        });
-        btn.classList.add('active');
-        selectedSlot = btn.dataset.slot;
-        var gearItem = build.gear.find(function (g) { return g.slot === selectedSlot; });
-        if (gearItem) renderGearRight(gearItem, right);
-        highlightMeshes(selectedSlot);
-        animCameraToSlot(selectedSlot);
-        // Hide hint after first interaction
-        var hint = document.getElementById('gear-3d-hint');
-        if (hint) hint.classList.add('hidden');
+    // Prepare annotation data from build.gear
+    annotationsData = [];
+    if (build.gear) {
+      build.gear.forEach(function (g) {
+        var layout = CALLOUT_LAYOUT[g.slot];
+        if (layout) {
+          annotationsData.push({
+            id: 'callout-' + g.slot,
+            slot: g.slot,
+            modName: g.mod,
+            modImg: g.modImage,
+            fur: g.skin,
+            layout: layout
+          });
+        }
       });
-    });
-
-    // Reset camera button
-    var resetBtn = document.getElementById('gear-reset-cam');
-    if (resetBtn) {
-      resetBtn.onclick = function () {
-        triggerCameraAnim(SLOT_CAM.default);
-        clearHighlights();
-        selectedSlot = null;
-        left.querySelectorAll('.gear-slot-btn').forEach(function (b) {
-          b.classList.remove('active');
-        });
-        renderGearRightEmpty(right);
-      };
     }
 
-    // Init Three.js viewer
+    renderAnnotationsDOM();
+
     if (!threeRenderer) {
       initThreeViewer(build);
     }
   }
 
-  function renderGearRightEmpty(right) {
-    right.innerHTML =
-      '<div class="gear-info-panel gear-info-panel--empty">' +
-        '<div class="ws-panel-title">Equipment Details</div>' +
-        '<p class="gear-hint-text">Select a slot on the left or click the model to inspect</p>' +
-      '</div>';
-  }
+  function renderAnnotationsDOM() {
+    var container = document.getElementById('gear-annotations');
+    var svg       = document.getElementById('gear-svg-overlay');
+    if (!container || !svg) return;
 
-  function renderGearRight(g, right) {
-    var modHtml;
-    if (g.modImage) {
-      modHtml = '<div class="gi-mod">' +
-        '<img src="' + g.modImage + '" alt="' + g.mod + '" class="gi-mod-img"' +
-        ' onerror="this.style.display=\'none\'">' +
-        '<span class="gi-mod-name">' + g.mod + '</span>' +
-      '</div>';
-    } else {
-      modHtml = '<div class="gi-value">' + (g.mod || '—') + '</div>';
-    }
+    var html = '';
+    var svgHtml = '';
 
-    var bossHtml = '';
-    if (g.bossmod) {
-      var bossModImg = g.bossmodImage
-        ? '<div class="gi-mod"><img src="' + g.bossmodImage + '" alt="' + g.bossmod + '" class="gi-mod-img"' +
-          ' onerror="this.style.display=\'none\'"><span class="gi-mod-name">' + g.bossmod + '</span></div>'
-        : '<div class="gi-value">' + g.bossmod + '</div>';
-      bossHtml =
-        '<div class="gi-section gi-section--boss">' +
-          '<div class="gi-section-label">Boss Swap</div>' +
-          bossModImg +
+    annotationsData.forEach(function (ann) {
+      // Build HTML Callout
+      var alignClass = ann.layout.side === 'left' ? 'align-left' : 'align-right';
+      var posStyle   = ann.layout.left ? ('left:' + ann.layout.left + ';') : ('right:' + ann.layout.right + ';');
+      posStyle      += 'top:' + ann.layout.top + ';';
+
+      var modImg = ann.modImg
+        ? '<div class="gear-callout-modimg-wrap">' +
+            '<img src="' + ann.modImg + '" class="gear-callout-modimg">' +
+            '<div class="gear-callout-ebadge">E</div>' +
+          '</div>'
+        : '<div class="gear-callout-modimg-wrap" style="width:20px;"></div>'; // spacer if no image
+
+      html +=
+        '<div id="' + ann.id + '" class="gear-callout ' + alignClass + '" style="' + posStyle + '">' +
+          '<div class="gear-callout-title">' + ann.slot + '</div>' +
+          '<div class="gear-callout-modbar">' +
+            (ann.layout.side === 'left' ? modImg : '') +
+            '<div class="gear-callout-modname">' + (ann.modName || 'None') + '</div>' +
+            (ann.layout.side === 'right' ? modImg : '') +
+          '</div>' +
+          (ann.fur ? '<div class="gear-callout-fur">Fur: ' + ann.fur + '</div>' : '') +
         '</div>';
-    }
 
-    right.innerHTML =
-      '<div class="gear-info-panel">' +
-        '<div class="ws-panel-title">' + g.slot + '</div>' +
-        '<div class="gi-name">' + (g.name || g.slot + ' piece') + '</div>' +
-        '<div class="gi-section"><div class="gi-section-label">Mod</div>' + modHtml + '</div>' +
-        (g.skin ? '<div class="gi-section"><div class="gi-section-label">Skin</div>' +
-          '<div class="gi-value">' + g.skin + '</div></div>' : '') +
-        bossHtml +
-      '</div>';
+      // Build SVG line
+      svgHtml +=
+        '<path id="wire-' + ann.id + '" class="gear-wire" d="M0,0 L0,0"></path>' +
+        '<circle id="dot-' + ann.id + '" class="gear-wire-end" cx="0" cy="0" r="2.5"></circle>';
+    });
+
+    container.innerHTML = html;
+    svg.innerHTML = svgHtml;
   }
 
   // --------------------------------------------------------
@@ -532,79 +367,66 @@
     var loadText = document.getElementById('gear-loading-text');
     if (!wrapper || !canvas) return;
 
+    var resetBtn = document.getElementById('gear-reset-cam');
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        if (threeControls) {
+          threeControls.reset();
+        }
+      };
+    }
+
     try {
-      // Dynamic imports — keeps this a regular script while using ESM Three.js
       THREE = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'));
       var GLTFLoaderMod   = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
       var OrbitControlsMod= await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
       var GLTFLoader    = GLTFLoaderMod.GLTFLoader;
       var OrbitControls = OrbitControlsMod.OrbitControls;
 
-      var w = wrapper.clientWidth  || 600;
-      var h = wrapper.clientHeight || 400;
+      var w = wrapper.clientWidth;
+      var h = wrapper.clientHeight;
 
-      // --- Renderer ---
       threeRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
       threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       threeRenderer.setSize(w, h);
       threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
       threeRenderer.toneMapping      = THREE.ACESFilmicToneMapping;
       threeRenderer.toneMappingExposure = 1.15;
-      threeRenderer.shadowMap.enabled   = true;
 
-      // --- Scene ---
       threeScene = new THREE.Scene();
-      // Subtle gradient fog-like fade at the bottom
-      threeScene.background = new THREE.Color(0x060608);
 
-      // --- Camera ---
-      threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.05, 60);
-      threeCamera.position.set(0, 0.9, 3.0);
-      threeCamera.lookAt(0, 0.9, 0);
+      threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      threeCamera.position.set(0, 1.0, 4.2); // Pulled back to show full character
 
-      // --- Lights ---
-      var ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
 
-      var key = new THREE.DirectionalLight(0xfff4e0, 1.3);
-      key.position.set(2.5, 4, 2.5);
-      key.castShadow = true;
-      key.shadow.mapSize.width = 1024;
-      key.shadow.mapSize.height = 1024;
+      var key = new THREE.DirectionalLight(0xfff4e0, 1.5);
+      key.position.set(2, 4, 3);
       threeScene.add(key);
 
-      var fill = new THREE.DirectionalLight(0xd0e0ff, 0.5);
+      var fill = new THREE.DirectionalLight(0xd0e0ff, 0.8);
       fill.position.set(-3, 1, -2);
       threeScene.add(fill);
 
-      var rim = new THREE.DirectionalLight(0xffffff, 0.25);
-      rim.position.set(0, 3, -4);
+      var rim = new THREE.DirectionalLight(0xffffff, 1.0);
+      rim.position.set(0, 3, -5);
       threeScene.add(rim);
 
-      // Floor plane for shadow
-      var floorGeo  = new THREE.PlaneGeometry(8, 8);
-      var floorMat  = new THREE.ShadowMaterial({ opacity: 0.35 });
-      var floor     = new THREE.Mesh(floorGeo, floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.01;
-      floor.receiveShadow = true;
-      threeScene.add(floor);
-
-      // --- Controls ---
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
-      threeControls.enableDamping    = true;
-      threeControls.dampingFactor    = 0.07;
-      threeControls.minDistance      = 0.6;
-      threeControls.maxDistance      = 5.5;
-      threeControls.maxPolarAngle    = Math.PI * 0.88;
-      threeControls.target.set(0, 0.9, 0);
-      threeControls.update();
+      threeControls.enableDamping = true;
+      threeControls.dampingFactor = 0.05;
+      threeControls.target.set(0, 1.0, 0); // Focus around chest
+      
+      // RESTRICT INTERACTION: Y-axis orbit only
+      threeControls.enableZoom = false;
+      threeControls.enablePan  = false;
+      threeControls.minPolarAngle = Math.PI / 2; // Fixed vertical angle (horizon)
+      threeControls.maxPolarAngle = Math.PI / 2;
+      threeControls.saveState(); // for reset
 
       threeClock = new THREE.Clock();
-      cameraTargetPos  = null;
-      cameraTargetLook = null;
 
-      // --- Load model ---
       var loader = new GLTFLoader();
       loader.load(
         'images/soldier_full_tactical_gear.glb',
@@ -613,44 +435,21 @@
           modelLoaded = true;
           threeModel  = gltf.scene;
 
-          // Cast + receive shadows
+          // Cache bones for annotations
           threeModel.traverse(function (child) {
-            if (child.isMesh) {
-              child.castShadow    = true;
-              child.receiveShadow = true;
-              // Index meshes by material name
-              var matName = child.material ? (child.material.name || '') : '';
-              if (!gearMeshMap[matName]) gearMeshMap[matName] = [];
-              gearMeshMap[matName].push(child);
-              // Store original emissive so we can restore it
-              if (child.material.emissive) {
-                child.userData.origEmissive          = child.material.emissive.clone();
-                child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
-              } else {
-                child.userData.origEmissive          = new THREE.Color(0, 0, 0);
-                child.userData.origEmissiveIntensity = 0;
-              }
+            if (child.isBone) {
+              bonesCache[child.name] = child;
             }
           });
 
           threeScene.add(threeModel);
 
-          // Play idle animation
           if (gltf.animations && gltf.animations.length > 0) {
             threeAnimMixer = new THREE.AnimationMixer(threeModel);
-            var clip   = gltf.animations[0]; // Mark_Idle_Pose
-            var action = threeAnimMixer.clipAction(clip);
+            var action = threeAnimMixer.clipAction(gltf.animations[0]);
             action.setEffectiveTimeScale(1.0);
             action.play();
           }
-
-          // Restore previously selected slot highlight (user may have clicked before model loaded)
-          if (selectedSlot) {
-            highlightMeshes(selectedSlot);
-          }
-
-          // Raycasting for click-on-model interaction
-          setupRaycasting(build);
         },
         function (progress) {
           if (loadText && progress.total > 0) {
@@ -660,44 +459,24 @@
         },
         function (err) {
           console.warn('GLB load error:', err);
-          if (loadEl) {
-            var spinner = loadEl.querySelector('.gear-loading-ring');
-            if (spinner) spinner.style.display = 'none';
-            if (loadText) loadText.textContent = 'Model unavailable';
-          }
+          if (loadEl) loadEl.style.display = 'none';
         }
       );
 
-      // --- Animation loop ---
       function animate() {
         requestAnimationFrame(animate);
         var dt = threeClock.getDelta();
-        if (threeAnimMixer) threeAnimMixer.update(dt * 0.6); // slow idle slightly
-
-        // Smooth camera lerp
-        if (cameraTargetPos && cameraTargetLook) {
-          threeCamera.position.lerp(cameraTargetPos, 0.07);
-          threeControls.target.lerp(cameraTargetLook, 0.07);
-          if (threeCamera.position.distanceTo(cameraTargetPos) < 0.015) {
-            threeCamera.position.copy(cameraTargetPos);
-            threeControls.target.copy(cameraTargetLook);
-            cameraTargetPos  = null;
-            cameraTargetLook = null;
-          }
-        }
-
+        if (threeAnimMixer) threeAnimMixer.update(dt);
         threeControls.update();
         threeRenderer.render(threeScene, threeCamera);
+        updateAnnotations(); // update SVG wires
       }
       animate();
 
-      // Resize handler
       window.addEventListener('resize', onThreeResize);
 
     } catch (err) {
       console.error('Three.js init failed:', err);
-      var loadEl2 = document.getElementById('gear-loading');
-      if (loadEl2) loadEl2.querySelector('.gear-loading-text').textContent = '3D viewer unavailable';
     }
   }
 
@@ -711,224 +490,152 @@
     threeCamera.updateProjectionMatrix();
   }
 
-  function setupRaycasting(build) {
-    var canvas = document.getElementById('gear-canvas');
-    if (!canvas || !THREE) return;
+  var tempVec = null; // will hold THREE.Vector3
 
-    var raycaster = new THREE.Raycaster();
-    var mouse     = new THREE.Vector2();
+  function updateAnnotations() {
+    if (!modelLoaded || !threeCamera || annotationsData.length === 0) return;
+    if (!tempVec) tempVec = new THREE.Vector3();
 
-    canvas.addEventListener('click', function (e) {
-      var rect  = canvas.getBoundingClientRect();
-      mouse.x   = ((e.clientX - rect.left) / rect.width)  * 2 - 1;
-      mouse.y   = -((e.clientY - rect.top)  / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouse, threeCamera);
+    var wrapper = document.getElementById('gear-3d-wrapper');
+    if (!wrapper) return;
+    var rect = wrapper.getBoundingClientRect();
+    var halfW = rect.width / 2;
+    var halfH = rect.height / 2;
 
-      var meshes = [];
-      if (threeModel) threeModel.traverse(function (c) { if (c.isMesh) meshes.push(c); });
-      var hits = raycaster.intersectObjects(meshes, false);
+    annotationsData.forEach(function (ann) {
+      var bone = bonesCache[ann.layout.boneName];
+      if (!bone) return;
 
-      if (hits.length > 0) {
-        var matName = hits[0].object.material ? hits[0].object.material.name : '';
-        for (var slot in SLOT_MATERIALS) {
-          if (SLOT_MATERIALS[slot].indexOf(matName) !== -1) {
-            var btn = document.querySelector('.gear-slot-btn[data-slot="' + slot + '"]');
-            if (btn) btn.click();
-            break;
-          }
-        }
+      // 1. Get bone position in world space
+      bone.getWorldPosition(tempVec);
+
+      // Add a slight offset for visual alignment (e.g. head is tall)
+      if (ann.slot === 'Helmet' || ann.slot === 'Mask') tempVec.y += 0.1;
+
+      // 2. Project to 2D screen space
+      tempVec.project(threeCamera);
+      
+      // Check if behind camera
+      if (tempVec.z > 1) return;
+
+      var screenX = (tempVec.x * halfW) + halfW;
+      var screenY = -(tempVec.y * halfH) + halfH;
+
+      // 3. Find the callout HTML element
+      var calloutEl = document.getElementById(ann.id);
+      if (!calloutEl) return;
+      
+      // Calculate attachment point on the callout DOM element
+      var calloutRect = calloutEl.getBoundingClientRect();
+      var wrapperRect = wrapper.getBoundingClientRect();
+      
+      // Callout coordinates relative to the wrapper SVG
+      var elLeft = calloutRect.left - wrapperRect.left;
+      var elTop  = calloutRect.top - wrapperRect.top;
+      
+      var attachX, attachY;
+      
+      if (ann.layout.side === 'left') {
+        // Wire attaches to the right edge of the left callout
+        attachX = elLeft + calloutRect.width + 10;
+        attachY = elTop + (calloutRect.height / 2);
+      } else {
+        // Wire attaches to the left edge of the right callout
+        attachX = elLeft - 10;
+        attachY = elTop + (calloutRect.height / 2);
+      }
+
+      // 4. Update SVG path and dot
+      var path = document.getElementById('wire-' + ann.id);
+      var dot  = document.getElementById('dot-' + ann.id);
+
+      if (path && dot) {
+        // Draw a path from callout attach point to bone
+        // Optional: draw an angled path (straight out horizontally, then diagonal to bone)
+        var dx = (ann.layout.side === 'left') ? 20 : -20;
+        var p1x = attachX;
+        var p1y = attachY;
+        var p2x = attachX + dx;
+        var p2y = attachY;
+        var p3x = screenX;
+        var p3y = screenY;
+        
+        path.setAttribute('d', 'M' + p1x + ',' + p1y + ' L' + p2x + ',' + p2y + ' L' + p3x + ',' + p3y);
+        
+        dot.setAttribute('cx', p3x);
+        dot.setAttribute('cy', p3y);
       }
     });
-
-    canvas.addEventListener('mousemove', function (e) {
-      if (!threeModel) return;
-      var rect = canvas.getBoundingClientRect();
-      mouse.x  = ((e.clientX - rect.left) / rect.width)  * 2 - 1;
-      mouse.y  = -((e.clientY - rect.top)  / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouse, threeCamera);
-      var meshes = [];
-      threeModel.traverse(function (c) { if (c.isMesh) meshes.push(c); });
-      var hits = raycaster.intersectObjects(meshes, false);
-      // Only change cursor if hovering over a known slot mesh
-      var overSlot = false;
-      if (hits.length > 0) {
-        var mn = hits[0].object.material ? hits[0].object.material.name : '';
-        for (var s in SLOT_MATERIALS) {
-          if (SLOT_MATERIALS[s].indexOf(mn) !== -1) { overSlot = true; break; }
-        }
-      }
-      canvas.style.cursor = overSlot ? 'pointer' : 'grab';
-    });
-  }
-
-  function highlightMeshes(slot) {
-    if (!THREE || !threeModel) return;
-    var activeMats = SLOT_MATERIALS[slot] || [];
-
-    // Reset all meshes first
-    threeModel.traverse(function (child) {
-      if (child.isMesh && child.material && child.userData.origEmissive) {
-        child.material.emissive          = child.userData.origEmissive.clone();
-        child.material.emissiveIntensity = child.userData.origEmissiveIntensity;
-      }
-    });
-
-    // Highlight the selected slot's meshes with a warm glow
-    activeMats.forEach(function (matName) {
-      var meshes = gearMeshMap[matName] || [];
-      meshes.forEach(function (mesh) {
-        if (mesh.material) {
-          mesh.material.emissive          = new THREE.Color(0.18, 0.14, 0.06);
-          mesh.material.emissiveIntensity = 1.0;
-        }
-      });
-    });
-  }
-
-  function clearHighlights() {
-    if (!THREE || !threeModel) return;
-    threeModel.traverse(function (child) {
-      if (child.isMesh && child.material && child.userData.origEmissive) {
-        child.material.emissive          = child.userData.origEmissive.clone();
-        child.material.emissiveIntensity = child.userData.origEmissiveIntensity;
-      }
-    });
-  }
-
-  function animCameraToSlot(slot) {
-    var cam = SLOT_CAM[slot] || SLOT_CAM.default;
-    triggerCameraAnim(cam);
-  }
-
-  function triggerCameraAnim(cam) {
-    if (!THREE) return;
-    cameraTargetPos  = new THREE.Vector3(cam.pos[0],  cam.pos[1],  cam.pos[2]);
-    cameraTargetLook = new THREE.Vector3(cam.look[0], cam.look[1], cam.look[2]);
   }
 
   // --------------------------------------------------------
-  // DEVIATION
+  // OTHER TABS
   // --------------------------------------------------------
-  function renderDeviation(build, left, center, right) {
+  function renderDeviation(build, center) {
     var dev = build.deviation;
-
-    left.innerHTML =
-      '<div class="dev-left">' +
-        '<div class="ws-panel-title">Deviation</div>' +
-        '<div class="dev-name-large">' + dev.name + '</div>' +
-      '</div>';
-
-    var mainImg = dev.image
-      ? '<div class="dev-img-wrap"><img src="' + dev.image + '" alt="' + dev.name +
-        '" class="dev-img" onerror="this.parentElement.style.display=\'none\'"></div>'
-      : '';
-    var traitsImg = dev.traitsImage
-      ? '<div class="dev-traits-wrap"><div class="dev-traits-label">Traits</div>' +
-        '<img src="' + dev.traitsImage + '" alt="Traits" class="dev-traits-img"' +
-        ' onerror="this.parentElement.style.display=\'none\'"></div>'
-      : '';
-
-    center.innerHTML = '<div class="dev-center">' + mainImg + traitsImg + '</div>';
-
-    right.innerHTML =
-      '<div class="dev-info-panel">' +
-        '<div class="ws-panel-title">Details</div>' +
-        (dev.description ? '<div class="dev-desc">' + dev.description + '</div>' : '') +
-        (dev.recommendedTrait ?
-          '<div class="dev-field"><div class="dev-field-label">Recommended Trait</div>' +
-          '<div class="dev-field-value">' + dev.recommendedTrait + '</div></div>' : '') +
-        (dev.traitDesc ?
-          '<div class="dev-field"><div class="dev-field-label">Effect</div>' +
-          '<div class="dev-field-value">' + dev.traitDesc + '</div></div>' : '') +
+    var imgHtml = dev.image ? '<img src="' + dev.image + '" class="dev-ws-img">' : '';
+    center.innerHTML =
+      '<div class="dev-ws-layout">' +
+        '<div class="dev-ws-img-col">' + imgHtml + '</div>' +
+        '<div class="dev-ws-info-col">' +
+          '<div class="dev-ws-name">' + dev.name + '</div>' +
+          '<div class="dev-ws-desc">' + (dev.description || '') + '</div>' +
+          '<div class="dev-ws-field"><div class="dev-ws-flabel">Recommended Trait</div>' +
+          '<div class="dev-ws-fvalue">' + (dev.recommendedTrait || '—') + '</div></div>' +
+          '<div class="dev-ws-field"><div class="dev-ws-flabel">Effect</div>' +
+          '<div class="dev-ws-fvalue">' + (dev.traitDesc || '—') + '</div></div>' +
+        '</div>' +
       '</div>';
   }
 
-  // --------------------------------------------------------
-  // CRADLE
-  // --------------------------------------------------------
-  function renderCradle(build, left, center, right) {
-    var nodesHtml = '';
-    if (build.cradle && build.cradle.length) {
-      nodesHtml = '<div class="cradle-node-list">' +
-        build.cradle.map(function (n) {
-          return '<div class="cradle-node-item">' +
-            '<span class="cradle-node-name">' + n.name + '</span>' +
-            (n.desc ? '<span class="cradle-node-desc">' + n.desc + '</span>' : '') +
-          '</div>';
-        }).join('') +
-      '</div>';
-    }
-
-    left.innerHTML =
-      '<div class="cradle-left">' +
-        '<div class="ws-panel-title">Cradle Overrides</div>' +
-        (build.cradleNodes ?
-          '<div class="cradle-nodes-label">Active Nodes</div>' +
-          '<div class="cradle-nodes-display">' + build.cradleNodes + '</div>' : '') +
-        nodesHtml +
-      '</div>';
-
-    center.innerHTML = build.cradleImage
-      ? '<div class="cradle-center"><img src="' + build.cradleImage +
-        '" alt="Cradle Overrides" class="cradle-img"' +
-        ' onerror="this.parentElement.innerHTML=\'<div class=no-data-center>No cradle image</div>\'"></div>'
-      : '<div class="no-data-center">No cradle image available</div>';
-
-    right.innerHTML = '';
-  }
-
-  // --------------------------------------------------------
-  // FOOD
-  // --------------------------------------------------------
-  function renderFood(build, left, center, right) {
-    var hasDrinks = build.drinks && build.drinks.length;
-    var hasFoods  = build.foods && build.foods.length;
-
-    if (!hasDrinks && !hasFoods) {
-      center.innerHTML = '<div class="no-data-center">No food buffs specified for this build.</div>';
-    } else {
-      var drinkHtml = '';
-      if (hasDrinks) {
-        drinkHtml = '<div class="food-group"><div class="food-group-heading">Drinks</div>' +
-          build.drinks.map(function (f) {
-            return '<div class="food-item"><div class="food-item-name">' + f.name + '</div>' +
-              (f.buff ? '<div class="food-item-buff">' + f.buff + '</div>' : '') + '</div>';
-          }).join('') + '</div>';
-      }
-      var foodHtml = '';
-      if (hasFoods) {
-        foodHtml = '<div class="food-group"><div class="food-group-heading">Food</div>' +
-          build.foods.map(function (f) {
-            return '<div class="food-item"><div class="food-item-name">' + f.name + '</div>' +
-              (f.buff ? '<div class="food-item-buff">' + f.buff + '</div>' : '') + '</div>';
-          }).join('') + '</div>';
-      }
-      center.innerHTML = '<div class="food-workspace">' + drinkHtml + foodHtml + '</div>';
-    }
-
-    left.innerHTML  = '';
-    right.innerHTML = '';
-  }
-
-  // --------------------------------------------------------
-  // NOTES
-  // --------------------------------------------------------
-  function renderNotes(build, left, center, right) {
-    var notesHtml = build.notes.map(function (n, i) {
-      return '<div class="note-item-ws">' +
-        '<span class="note-num">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="note-text-ws">' + n + '</span>' +
-      '</div>';
+  function renderCradle(build, center) {
+    var nodesHtml = (build.cradle || []).map(function(n) {
+      return '<div class="sidebar-lo-item"><span class="sidebar-lo-icon">⬡</span>' +
+        '<div class="sidebar-lo-content"><div class="sidebar-lo-value">' + n.name + '</div>' +
+        (n.desc ? '<div class="sidebar-lo-label">' + n.desc + '</div>' : '') + '</div></div>';
     }).join('');
 
-    center.innerHTML =
-      '<div class="notes-workspace">' +
-        '<div class="notes-title">Build Notes</div>' +
-        '<div class="notes-list-ws">' + notesHtml + '</div>' +
-      '</div>';
+    var imgHtml = build.cradleImage ? '<img src="' + build.cradleImage + '" class="cradle-ws-img">' : '';
 
-    left.innerHTML  = '';
-    right.innerHTML = '';
+    center.innerHTML =
+      '<div class="cradle-ws-layout">' +
+        '<div><div class="cradle-ws-nodes-label">Active Nodes</div>' +
+        '<div class="cradle-ws-nodes-display">' + build.cradleNodes + '</div></div>' +
+        '<div>' + nodesHtml + '</div>' +
+        imgHtml +
+      '</div>';
+  }
+
+  function renderFood(build, center) {
+    var hasDrinks = build.drinks && build.drinks.length;
+    var hasFoods  = build.foods && build.foods.length;
+    if (!hasDrinks && !hasFoods) {
+      center.innerHTML = '<div class="no-data-center">No food buffs specified for this build.</div>';
+      return;
+    }
+    var html = '<div class="food-workspace">';
+    if (hasDrinks) {
+      html += '<div><div class="food-group-heading">Drinks</div>' + build.drinks.map(function (f) {
+        return '<div class="food-item"><div class="food-item-name">' + f.name + '</div>' +
+          (f.buff ? '<div class="food-item-buff">' + f.buff + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (hasFoods) {
+      html += '<div><div class="food-group-heading">Food</div>' + build.foods.map(function (f) {
+        return '<div class="food-item"><div class="food-item-name">' + f.name + '</div>' +
+          (f.buff ? '<div class="food-item-buff">' + f.buff + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+    center.innerHTML = html;
+  }
+
+  function renderNotes(build, center) {
+    var html = build.notes.map(function (n, i) {
+      return '<div class="note-item-ws"><span class="note-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="note-text-ws">' + n + '</span></div>';
+    }).join('');
+    center.innerHTML = '<div class="notes-workspace"><div class="notes-title">Build Notes</div>' + html + '</div>';
   }
 
 })();
