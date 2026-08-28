@@ -98,7 +98,6 @@
   // --------------------------------------------------------
   function initWorkspace(build) {
     renderIdentityBar(build);
-    renderSidebar(build);
     initBottomNav(build);
     showSection('gear', build); // Gear is default
   }
@@ -131,74 +130,6 @@
         '</div>' +
         '<div><a href="builds.html" class="id-bar-btn">← Archive</a></div>' +
       '</div>';
-  }
-
-  // --------------------------------------------------------
-  // LEFT SIDEBAR (Persistent)
-  // --------------------------------------------------------
-  function renderSidebar(build) {
-    var sidebar = document.getElementById('ws-sidebar');
-    if (!sidebar) return;
-
-    var badge = (typeof renderElementBadge === 'function') ? renderElementBadge(build.element) : '';
-    
-    var gearSetName = 'Custom Set';
-    if (build.gearsUsed && build.gearsUsed.length) {
-      gearSetName = build.gearsUsed.map(function (g) { return g.text; }).join(' + ');
-    }
-
-    sidebar.innerHTML =
-      '<div class="ws-sidebar-group">' +
-        '<div class="ws-panel-title">Build Summary</div>' +
-        sidebarStatRow('Weapon Type', build.category, '🔫') +
-        sidebarStatRow('Element', badge, '✨') +
-        sidebarStatRow('Focus', build.focus || build.difficulty + ' / 5', '🎯') +
-        sidebarStatRow('Author', build.author || 'Unknown', '👤') +
-        sidebarStatRow('Rating', renderDots(build.difficulty || 4, 5), '⭐') +
-      '</div>' +
-
-      '<div class="ws-sidebar-group" style="margin-top: 32px;">' +
-        '<div class="ws-panel-title">Loadout Overview</div>' +
-        sidebarLoRow('Primary Weapon', build.primaryWeapon.name, '⚔') +
-        sidebarLoRow('Secondary Weapon', build.secondaryWeapon.name, '🔫') +
-        sidebarLoRow('Gear Set', gearSetName, '🦺') +
-        sidebarLoRow('Deviation', build.deviation.name, '🦋') +
-        (build.cradleNodes ? sidebarLoRow('Cradle', build.cradleNodes, '⬡') : '') +
-      '</div>' +
-      
-      '<div class="sidebar-actions">' +
-        '<button class="sidebar-btn" onclick="navigator.clipboard.writeText(window.location.href); alert(\'Link copied!\')">' +
-          'Copy Build Link <span class="sidebar-btn-icon">↗</span>' +
-        '</button>' +
-      '</div>';
-  }
-
-  function sidebarStatRow(label, value, icon) {
-    return '<div class="sidebar-stat-row">' +
-      '<span class="sidebar-stat-icon">' + icon + '</span>' +
-      '<div class="sidebar-stat-content">' +
-        '<div class="sidebar-stat-label">' + label + '</div>' +
-        '<div class="sidebar-stat-value">' + value + '</div>' +
-      '</div>' +
-    '</div>';
-  }
-
-  function sidebarLoRow(label, value, icon) {
-    return '<div class="sidebar-lo-item">' +
-      '<span class="sidebar-lo-icon">' + icon + '</span>' +
-      '<div class="sidebar-lo-content">' +
-        '<div class="sidebar-lo-label">' + label + '</div>' +
-        '<div class="sidebar-lo-value" title="' + value + '">' + value + '</div>' +
-      '</div>' +
-    '</div>';
-  }
-
-  function renderDots(count, max) {
-    var html = '<span class="rating-dots">';
-    for (var i = 1; i <= max; i++) {
-      html += '<span class="rating-dot' + (i <= count ? ' filled' : '') + '"></span>';
-    }
-    return html + '</span>';
   }
 
   // --------------------------------------------------------
@@ -249,13 +180,8 @@
     var wsCenterContent = document.getElementById('ws-center-content');
     var gear3dWrapper   = document.getElementById('gear-3d-wrapper');
 
-    // Handle sidebar visibility
+    // Handle layout class
     if (wsLayout) {
-      if (section === 'overview') {
-        wsLayout.classList.remove('hide-sidebar');
-      } else {
-        wsLayout.classList.add('hide-sidebar');
-      }
       setTimeout(function() {
         window.dispatchEvent(new Event('resize'));
       }, 310);
@@ -277,16 +203,66 @@
   }
 
   // --------------------------------------------------------
-  // OVERVIEW (Main Panel version)
+  // OVERVIEW (Dashboard)
   // --------------------------------------------------------
   function renderOverview(build, center) {
     var weaponImgHtml = build.primaryWeapon.image ?
       '<img src="' + build.primaryWeapon.image + '" alt="' + build.primaryWeapon.name + '"' +
-      ' style="max-height: 200px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));">' : '';
+      ' style="width: 100%; max-height: 250px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5)); margin-top: 1rem;">' : '';
+
+    var badgeHtml = (typeof renderElementBadge === 'function') ? renderElementBadge(build.element) : build.element;
+    
+    var gearSetName = 'Custom Set';
+    if (build.gearsUsed && build.gearsUsed.length) {
+      gearSetName = build.gearsUsed.map(function (g) { return g.text; }).join(' + ');
+    }
 
     center.innerHTML =
-      '<div class="ov-build-desc">' + (build.shortDesc || build.buildName) + '</div>' +
-      '<div style="text-align:center; padding: 40px;">' + weaponImgHtml + '</div>';
+      '<div class="ov-dashboard" style="max-width:1200px; margin:0 auto; padding: 2rem;">' +
+        '<div class="ov-build-desc" style="text-align:center; font-size:1.1rem; color:var(--text-secondary); margin-bottom: 3rem;">' + 
+          (build.shortDesc || build.buildName) + 
+        '</div>' +
+
+        '<div style="display:flex; gap:2rem; flex-wrap:wrap; justify-content:center;">' +
+          
+          '<!-- Primary Weapon Card -->' +
+          '<div style="flex:1; min-width:300px; max-width:500px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:2rem; text-align:center;">' +
+            '<h3 style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; font-weight:700;">Primary Weapon</h3>' +
+            '<div style="font-size:1.5rem; font-weight:800; color:var(--text-primary);">' + build.primaryWeapon.name + '</div>' +
+            weaponImgHtml +
+          '</div>' +
+
+          '<!-- Details Card -->' +
+          '<div style="flex:1; min-width:300px; max-width:500px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:2.5rem 2rem; display:flex; flex-direction:column; justify-content:center; gap:1.5rem;">' +
+            
+            '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1rem;">' +
+              '<span style="color:var(--text-muted); font-size:0.9rem;">Weapon Type</span>' +
+              '<span style="color:var(--text-primary); font-weight:600;">' + build.category + '</span>' +
+            '</div>' +
+
+            '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1rem;">' +
+              '<span style="color:var(--text-muted); font-size:0.9rem;">Element</span>' +
+              '<span style="color:var(--text-primary); font-weight:600;">' + badgeHtml + '</span>' +
+            '</div>' +
+
+            '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1rem;">' +
+              '<span style="color:var(--text-muted); font-size:0.9rem;">Secondary Weapon</span>' +
+              '<span style="color:var(--text-primary); font-weight:600;">' + build.secondaryWeapon.name + '</span>' +
+            '</div>' +
+
+            '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1rem;">' +
+              '<span style="color:var(--text-muted); font-size:0.9rem;">Gear Set</span>' +
+              '<span style="color:var(--text-primary); font-weight:600; text-align:right;">' + gearSetName + '</span>' +
+            '</div>' +
+
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<span style="color:var(--text-muted); font-size:0.9rem;">Deviation</span>' +
+              '<span style="color:var(--text-primary); font-weight:600;">' + build.deviation.name + '</span>' +
+            '</div>' +
+
+          '</div>' +
+        '</div>' +
+      '</div>';
   }
 
   // --------------------------------------------------------
