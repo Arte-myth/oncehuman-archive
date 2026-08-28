@@ -541,21 +541,37 @@
   letter-spacing: 0.04em;
 }
 
-/* Gear panel info image */
-.gear-panel-img-wrap {
+/* Gear Set Info Widget */
+.gear-set-widget {
   position: absolute;
-  top: 24px;
-  left: 32px;
-  pointer-events: none;
-  z-index: 30;
-}
-.gear-panel-img {
-  max-width: 320px;
-  height: auto;
+  bottom: 40px;
+  right: 40px;
+  background: rgba(15, 15, 18, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-  border: 1px solid rgba(255,255,255,0.06);
-  opacity: 0.95;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 30;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  pointer-events: auto;
+}
+
+.gear-set-widget-title {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.gear-set-widget-img {
+  max-width: 240px;
+  height: auto;
+  border-radius: 4px;
 }
 
 /* 3D controls */

@@ -336,7 +336,11 @@ function createWeaponCard(w, label) {
     var svgHtml = '';
 
     if (currentBuild && currentBuild.gearPanelImage) {
-      html += '<div class="gear-panel-img-wrap"><img src="' + currentBuild.gearPanelImage + '" class="gear-panel-img"></div>';
+      html += 
+        '<div class="gear-set-widget">' +
+          '<div class="gear-set-widget-title">GEAR SET</div>' +
+          '<img src="' + currentBuild.gearPanelImage + '" class="gear-set-widget-img">' +
+        '</div>';
     }
 
     annotationsData.forEach(function (ann) {
