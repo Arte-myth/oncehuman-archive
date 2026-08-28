@@ -645,17 +645,15 @@ function createWeaponCard(w, label) {
   // --------------------------------------------------------
   function renderDeviation(build, center) {
     var dev = build.deviation;
-    var imgHtml = dev.image ? '<img src="' + dev.image + '" class="dev-ws-img">' : '';
+    var imgHtml = dev.image ? '<img src="' + dev.image + '" style="width:100%; height:100%; object-fit:contain; border-radius:12px; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.5));">' : '';
+    var traitsImgHtml = dev.traitsImage ? '<img src="' + dev.traitsImage + '" style="width:100%; height:100%; object-fit:contain; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.8);">' : '';
+    
     center.innerHTML =
-      '<div class="dev-ws-layout">' +
-        '<div class="dev-ws-img-col">' + imgHtml + '</div>' +
-        '<div class="dev-ws-info-col">' +
-          '<div class="dev-ws-name">' + dev.name + '</div>' +
-          '<div class="dev-ws-desc">' + (dev.description || '') + '</div>' +
-          '<div class="dev-ws-field"><div class="dev-ws-flabel">Recommended Trait</div>' +
-          '<div class="dev-ws-fvalue">' + (dev.recommendedTrait || '—') + '</div></div>' +
-          '<div class="dev-ws-field"><div class="dev-ws-flabel">Effect</div>' +
-          '<div class="dev-ws-fvalue">' + (dev.traitDesc || '—') + '</div></div>' +
+      '<div style="max-width:900px; margin:0 auto; padding:2rem; display:flex; flex-direction:column; align-items:center;">' +
+        '<div style="font-size:2rem; font-weight:900; color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; margin-bottom:2rem; text-shadow:0 0 20px rgba(0,229,255,0.3);">' + dev.name + '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:2rem; justify-content:center; width:100%;">' +
+          (dev.image ? '<div style="flex:1; min-width:300px; max-width:400px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:1.5rem; display:flex; align-items:center; justify-content:center;">' + imgHtml + '</div>' : '') +
+          (dev.traitsImage ? '<div style="flex:1; min-width:300px; max-width:400px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:1.5rem; display:flex; align-items:center; justify-content:center;">' + traitsImgHtml + '</div>' : '') +
         '</div>' +
       '</div>';
   }
