@@ -745,7 +745,7 @@
 }
 .wcg-mod-img {
   width: auto;
-  max-width: 160px;
+  max-width: 320px;
   height: auto;
   border-radius: 4px;
   background: rgba(255,255,255,0.03);

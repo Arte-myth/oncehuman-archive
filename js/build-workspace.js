@@ -277,8 +277,8 @@
 
 function createWeaponCard(w, label) {
     var modHtml = w.modImage ?
-      '<div class="wcg-mod"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img"></div>' :
-      '<div class="wcg-value">' + (w.mod || '—') + '</div>';
+      '<div class="wcg-mod" style="margin-top: 12px;"><img src="' + w.modImage + '" alt="' + w.mod + '" class="wcg-mod-img"></div>' :
+      '<div class="wcg-value" style="margin-top: 8px;">' + (w.mod || '—') + '</div>';
 
     return '<div class="weapon-card-ws">' +
       '<div class="weapon-card-img-wrap">' +
@@ -290,7 +290,10 @@ function createWeaponCard(w, label) {
         '<div class="weapon-card-grid">' +
           '<div class="wcg-item"><div class="wcg-label">Calibration</div><div class="wcg-value">' + w.calibration + '</div></div>' +
           '<div class="wcg-item"><div class="wcg-label">Attribute</div><div class="wcg-value">' + w.attribute + '</div></div>' +
-          '<div class="wcg-item"><div class="wcg-label">Mod</div>' + modHtml + '</div>' +
+        '</div>' +
+        '<div class="weapon-card-mod-row" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05);">' +
+          '<div class="wcg-label" style="margin-bottom: 8px;">Equipped Mod</div>' +
+          modHtml +
         '</div>' +
       '</div>' +
     '</div>';
