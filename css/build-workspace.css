@@ -395,10 +395,9 @@
 
 /* 3D wrapper */
 #gear-3d-wrapper {
-  position: relative;
-  flex: 1;
+  position: absolute;
+  inset: 0;
   display: none;
-  width: 100%;
 }
 #gear-loadout-view {
   position: absolute;
