@@ -475,13 +475,13 @@
 }
 
 .gear-wire {
-  stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 0.6;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.5;
   fill: none;
   vector-effect: non-scaling-stroke;
 }
 .gear-wire-end {
-  fill: rgba(255, 255, 255, 0.15);
+  fill: rgba(255, 255, 255, 0.6);
 }
 
 /* HTML Annotations Layer */
