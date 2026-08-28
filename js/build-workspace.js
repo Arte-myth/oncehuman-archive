@@ -99,7 +99,7 @@
   function initWorkspace(build) {
     renderIdentityBar(build);
     initBottomNav(build);
-    showSection('gear', build); // Gear is default
+    showSection('overview', build); // Overview is default
   }
 
   // --------------------------------------------------------
