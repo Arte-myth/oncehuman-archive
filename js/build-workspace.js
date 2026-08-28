@@ -31,10 +31,10 @@
   // These dictate where the HTML callouts float on screen.
   var CALLOUT_LAYOUT = {
     'Helmet': { side: 'left',  left: '20%', top: '22%', anchor: [0, 1.65, 0] },
-    'Mask':   { side: 'right', right: '20%', top: '22%', anchor: [0, 1.55, 0.1] },
-    'Chest':  { side: 'right', right: '20%', top: '45%', anchor: [0, 1.2, 0.1] },
+    'Mask':   { side: 'right', left: '80%', top: '22%', anchor: [0, 1.55, 0.1] },
+    'Chest':  { side: 'right', left: '80%', top: '45%', anchor: [0, 1.2, 0.1] },
     'Gloves': { side: 'left',  left: '20%', top: '45%', anchor: [-0.4, 0.9, 0] },
-    'Pants':  { side: 'right', right: '20%', top: '68%', anchor: [0.1, 0.6, 0] },
+    'Pants':  { side: 'right', left: '80%', top: '68%', anchor: [0.1, 0.6, 0] },
     'Boots':  { side: 'left',  left: '20%', top: '68%', anchor: [-0.1, 0.1, 0] },
   };
 
