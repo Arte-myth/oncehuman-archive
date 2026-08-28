@@ -544,14 +544,13 @@
 /* Gear panel info image */
 .gear-panel-img-wrap {
   position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none; /* Let clicks pass through if needed, though no interaction here */
+  top: 24px;
+  left: 32px;
+  pointer-events: none;
   z-index: 30;
 }
 .gear-panel-img {
-  max-width: 460px;
+  max-width: 320px;
   height: auto;
   border-radius: 8px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.8);
