@@ -332,18 +332,13 @@
       var modImg = ann.modImg
         ? '<div class="gear-callout-modimg-wrap">' +
             '<img src="' + ann.modImg + '" class="gear-callout-modimg">' +
-            '<div class="gear-callout-ebadge">E</div>' +
           '</div>'
-        : '<div class="gear-callout-modimg-wrap" style="width:20px;"></div>'; // spacer if no image
+        : '<div class="gear-callout-modimg-wrap" style="width:160px; height:48px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">' + (ann.modName || 'None') + '</div>';
 
       html +=
         '<div id="' + ann.id + '" class="gear-callout ' + alignClass + '" style="' + posStyle + '">' +
           '<div class="gear-callout-title">' + ann.slot + '</div>' +
-          '<div class="gear-callout-modbar">' +
-            (ann.layout.side === 'left' ? modImg : '') +
-            '<div class="gear-callout-modname">' + (ann.modName || 'None') + '</div>' +
-            (ann.layout.side === 'right' ? modImg : '') +
-          '</div>' +
+          modImg +
           (ann.fur ? '<div class="gear-callout-fur">Fur: ' + ann.fur + '</div>' : '') +
         '</div>';
 
@@ -377,9 +372,9 @@
     }
 
     try {
-      THREE = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'));
-      var GLTFLoaderMod   = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-      var OrbitControlsMod= await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+      THREE = (await import('three'));
+      var GLTFLoaderMod   = await import('three/addons/loaders/GLTFLoader.js');
+      var OrbitControlsMod= await import('three/addons/controls/OrbitControls.js');
       var GLTFLoader    = GLTFLoaderMod.GLTFLoader;
       var OrbitControls = OrbitControlsMod.OrbitControls;
 
