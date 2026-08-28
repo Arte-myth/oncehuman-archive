@@ -220,8 +220,21 @@
   function showSection(section, build) {
     currentSection = section;
 
+    var wsLayout        = document.getElementById('ws-layout');
     var wsCenterContent = document.getElementById('ws-center-content');
     var gear3dWrapper   = document.getElementById('gear-3d-wrapper');
+
+    // Handle sidebar visibility
+    if (wsLayout) {
+      if (section === 'overview') {
+        wsLayout.classList.remove('hide-sidebar');
+      } else {
+        wsLayout.classList.add('hide-sidebar');
+      }
+      setTimeout(function() {
+        window.dispatchEvent(new Event('resize'));
+      }, 310);
+    }
 
     // Reset
     if (gear3dWrapper) gear3dWrapper.style.display = 'none';
@@ -390,7 +403,7 @@ function createWeaponCard(w, label) {
       threeScene = new THREE.Scene();
 
       threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      threeCamera.position.set(0.4, 1.0, 4.2); // Pulled back to show full character, offset right to visually center model leftwards
+      threeCamera.position.set(0, 1.0, 4.2); // Pulled back to show full character, centered
 
       var ambient = new THREE.AmbientLight(0xffffff, 0.6);
       threeScene.add(ambient);
@@ -410,7 +423,7 @@ function createWeaponCard(w, label) {
       threeControls = new OrbitControls(threeCamera, threeRenderer.domElement);
       threeControls.enableDamping = true;
       threeControls.dampingFactor = 0.05;
-      threeControls.target.set(0.4, 1.0, 0); // Focus around chest, offset right
+      threeControls.target.set(0, 1.0, 0); // Focus around chest, centered
       
       // RESTRICT INTERACTION: Y-axis orbit only
       threeControls.enableZoom = false;
