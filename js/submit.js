@@ -497,7 +497,6 @@ function renderEditableGearCard(g, path) {
     <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between;">
       <div>
         <div style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem; font-weight:700;">${g.slot}</div>
-        <div style="font-size:1.2rem; font-weight:800; color:var(--text-primary); margin-bottom: 1.5rem;" contenteditable="true" data-path="${path}.name" data-placeholder="Gear Name">${g.name}</div>
         
         <div style="margin-top: 1rem;">
           <span style="color:var(--text-muted); font-size:0.9rem; display:block; margin-bottom: 0.5rem;">Mod</span>
