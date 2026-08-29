@@ -6,44 +6,44 @@
 
 /* ---- CSS Variables ---- */
 :root {
-  /* Core Colors - Obsidian & Amber */
-  --bg-primary:    #0a0a0c;
-  --bg-secondary:  #111114;
-  --bg-card:       rgba(255, 255, 255, 0.02);
-  --bg-card-hover: rgba(0, 229, 255, 0.05);
-  --bg-glass:      rgba(0, 0, 0, 0.5);
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-medium: rgba(0, 229, 255, 0.2);
-  --border-glow:   rgba(0, 229, 255, 0.4);
+  /* Core Colors - Deep Graphite (NOT pure black) */
+  --bg-primary:    #12131a;
+  --bg-secondary:  #1a1b26;
+  --bg-card:       rgba(255, 255, 255, 0.05);
+  --bg-card-hover: rgba(255, 255, 255, 0.08);
+  --bg-glass:      rgba(255, 255, 255, 0.04);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-glow:   rgba(255, 200, 100, 0.3);
 
   /* Text Colors */
   --text-primary:   #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
+  --text-secondary: #b0bac7;
+  --text-muted:     #7a8494;
 
-  /* Accent Palette - Cyber Cyan */
-  --accent-blue:    #00e5ff;
-  --accent-purple:  #0ea5e9;
-  --accent-amber:   #38bdf8;
-  --accent-orange:  #7dd3fc;
-  --accent-green:   #00e5ff;
-  --accent-red:     #0ea5e9;
-  --accent-pink:    #38bdf8;
+  /* Accent Palette - Warm Amber/Gold (creative, not AI blue) */
+  --accent-blue:    #e8c97d;
+  --accent-purple:  #c084fc;
+  --accent-amber:   #f59e0b;
+  --accent-orange:  #fb923c;
+  --accent-green:   #4ade80;
+  --accent-red:     #f87171;
+  --accent-pink:    #f472b6;
 
   /* Semantic Element Colors */
-  --color-frost:    #00e5ff; /* Ice Cyan */
-  --color-surge:    #d946ef; /* Electric Purple */
-  --color-shrapnel: #facc15; /* Yellow */
-  --color-bounce:   #4ade80; /* Green */
-  --color-burn:     #ef4444; /* Red */
-  --color-bomber:   #ec4899; /* Pink */
-  --color-bullseye: #eab308; /* Orange-Yellow */
+  --color-frost:    #7dd3fc;
+  --color-surge:    #d946ef;
+  --color-shrapnel: #facc15;
+  --color-bounce:   #4ade80;
+  --color-burn:     #ef4444;
+  --color-bomber:   #ec4899;
+  --color-bullseye: #eab308;
 
   /* Glow Effects */
-  --glow-blue:   0 0 25px rgba(0, 229, 255, 0.15);
-  --glow-purple: 0 0 25px rgba(14, 165, 233, 0.15);
-  --glow-amber:  0 0 25px rgba(56, 189, 248, 0.15);
-  --glow-green:  0 0 25px rgba(0, 229, 255, 0.15);
+  --glow-blue:   0 0 25px rgba(232, 201, 125, 0.15);
+  --glow-purple: 0 0 25px rgba(192, 132, 252, 0.15);
+  --glow-amber:  0 0 25px rgba(245, 158, 11, 0.2);
+  --glow-green:  0 0 25px rgba(74, 222, 128, 0.15);
 
   /* Border Radii */
   --radius-sm:  6px;
@@ -79,17 +79,18 @@ body {
   color: var(--text-primary);
   line-height: 1.65;
   min-height: 100vh;
-  /* Dark subtle background with atmospheric neutral gradients to make glassmorphism pop */
+  /* Rich atmospheric gradients — visible depth, not pure black */
   background-image: 
-    radial-gradient(circle at 15% 40%, rgba(255, 255, 255, 0.04) 0%, transparent 40%),
-    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.03) 0%, transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+    radial-gradient(ellipse at 15% 30%, rgba(120, 80, 200, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(56, 100, 180, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 65%, rgba(200, 100, 50, 0.08) 0%, transparent 45%);
   background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Global VFX particles for cinematic effect */
+/* Global ambient overlay */
 body::before {
   content: '';
   position: fixed;
@@ -97,32 +98,31 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: 
-    radial-gradient(circle at 10% 20%, rgba(148, 163, 184, 0.04) 0%, transparent 30%),
-    radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.03) 0%, transparent 30%),
-    radial-gradient(circle at 30% 90%, rgba(148, 163, 184, 0.03) 0%, transparent 35%),
-    radial-gradient(circle at 70% 10%, rgba(245, 158, 11, 0.02) 0%, transparent 35%);
+    radial-gradient(circle at 20% 60%, rgba(100, 60, 180, 0.12) 0%, transparent 35%),
+    radial-gradient(circle at 80% 40%, rgba(245, 158, 11, 0.10) 0%, transparent 35%),
+    radial-gradient(circle at 10% 90%, rgba(56, 130, 220, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(220, 80, 50, 0.07) 0%, transparent 30%);
 }
 
 /* ---- Glassmorphism Utility ---- */
 .glass-panel {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  border-right: 1px solid rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.08);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-panel:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.4);
-
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 
 /* Specific class if needed on top of body */
