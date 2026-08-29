@@ -7,8 +7,8 @@
 /* ---- CSS Variables ---- */
 :root {
   /* Core Colors */
-  --bg-primary:    #0b101a;
-  --bg-secondary:  #111827;
+  --bg-primary:    #080808;
+  --bg-secondary:  #121212;
   --bg-card:       rgba(255, 255, 255, 0.02);
   --bg-card-hover: rgba(0, 229, 255, 0.05);
   --bg-glass:      rgba(0, 0, 0, 0.5);
@@ -79,11 +79,11 @@ body {
   color: var(--text-primary);
   line-height: 1.65;
   min-height: 100vh;
-  /* Dark subtle background with atmospheric gradients to make glassmorphism pop */
+  /* Dark subtle background with atmospheric neutral gradients to make glassmorphism pop */
   background-image: 
-    radial-gradient(circle at 15% 40%, rgba(0, 229, 255, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(0, 229, 255, 0.04) 0%, transparent 50%);
+    radial-gradient(circle at 15% 40%, rgba(255, 255, 255, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.03) 0%, transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
   background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -97,10 +97,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: 
-    radial-gradient(circle at 10% 20%, rgba(0, 229, 255, 0.03) 0%, transparent 20%),
-    radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.03) 0%, transparent 20%),
-    radial-gradient(circle at 30% 90%, rgba(56, 189, 248, 0.02) 0%, transparent 25%),
-    radial-gradient(circle at 70% 10%, rgba(0, 229, 255, 0.02) 0%, transparent 25%);
+    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.03) 0%, transparent 20%),
+    radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 20%),
+    radial-gradient(circle at 30% 90%, rgba(245, 158, 11, 0.02) 0%, transparent 25%),
+    radial-gradient(circle at 70% 10%, rgba(255, 255, 255, 0.02) 0%, transparent 25%);
 }
 
 /* Specific class if needed on top of body */
