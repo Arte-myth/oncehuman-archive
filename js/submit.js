@@ -232,22 +232,22 @@ function renderBuilder() {
   let heroHtml = `
     <div class="ov-dashboard" style="max-width:1200px; margin:0 auto; padding: 2rem; padding-top: 4rem;">
       <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:3rem;">
-        <h1 style="font-size:3rem; font-weight:900; color:var(--text-primary); text-transform:uppercase; letter-spacing:3px; margin-bottom:1rem; text-shadow:0 0 20px rgba(255,255,255,0.1);" contenteditable="true" data-path="weaponName" data-placeholder="Weapon Name">${currentBuild.weaponName}</h1>
+        <h1 style="font-size:3rem; font-weight:900; color:var(--text-primary); text-transform:uppercase; letter-spacing:3px; margin-bottom:1rem;" contenteditable="true" data-path="weaponName" data-placeholder="Weapon Name">${currentBuild.weaponName}</h1>
         <p style="font-size:1.5rem; color:var(--text-secondary); font-weight:600; margin-bottom:2rem;" contenteditable="true" data-path="buildName" data-placeholder="Build Title">${currentBuild.buildName}</p>
         
         <div style="display:flex; gap:1rem; align-items:center; margin-bottom:1.5rem;">
-          <select class="editable-select glass-panel" style="background:transparent; backdrop-filter:none; padding:8px 16px;" onchange="currentBuild.element=this.value; renderBuilder();">
+          <select class="editable-select" onchange="currentBuild.element=this.value; renderBuilder();">
             ${FILTER_ELEMENTS.filter(e => e !== 'All').map(e => `<option value="${e}" ${e === currentBuild.element ? 'selected' : ''}>${e}</option>`).join('')}
           </select>
-          <select class="editable-select glass-panel" style="background:transparent; backdrop-filter:none; padding:8px 16px;" onchange="currentBuild.category=this.value; renderBuilder();">
+          <select class="editable-select" onchange="currentBuild.category=this.value; renderBuilder();">
             ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}" ${c === currentBuild.category ? 'selected' : ''}>${c}</option>`).join('')}
           </select>
         </div>
-        <p class="submit-shortdesc glass-panel" style="font-size: 1.1rem; max-width:800px; margin: 0 auto; margin-bottom: 2rem; color:var(--text-muted); border-radius:12px;" contenteditable="true" data-path="shortDesc" data-placeholder="Short description...">${currentBuild.shortDesc}</p>
+        <p class="submit-shortdesc" style="font-size: 1.1rem; max-width:800px; margin: 0 auto; margin-bottom: 2rem; color:var(--text-muted);" contenteditable="true" data-path="shortDesc" data-placeholder="Short description...">${currentBuild.shortDesc}</p>
         
         <div class="submit-tags-selector" style="justify-content:center;">
           ${(typeof BUILD_TAGS !== 'undefined' ? BUILD_TAGS : ["PvE", "PvP", "Bossing", "Silos", "Echoes", "Farming", "Exploration"]).map(tag => `
-            <label class="submit-tag-label glass-panel ${currentBuild.tags.includes(tag) ? 'active' : ''}" style="background:transparent; backdrop-filter:none;">
+            <label class="submit-tag-label ${currentBuild.tags.includes(tag) ? 'active' : ''}">
               <input type="checkbox" style="display:none;" value="${tag}" onchange="toggleTag(this.value)" ${currentBuild.tags.includes(tag) ? 'checked' : ''}>
               ${tag}
             </label>
@@ -274,16 +274,16 @@ function renderBuilder() {
       <div class="build-section-header"><h2 class="build-section-title" style="color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; font-weight:800;">Gears Used</h2></div>
       <div class="gears-used-grid">
         ${currentBuild.gearsUsed.map((g, i) => `
-          <div class="gears-used-card glass-panel editable-card-wrapper ${g.keyGear ? 'key-gear-card' : ''}" style="background:linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%);">
+          <div class="gears-used-card editable-card-wrapper ${g.keyGear ? 'key-gear-card' : ''}">
             <button class="btn-remove-item" onclick="removeItem('gearsUsed', ${i})">×</button>
             ${g.keyGear ? '<div class="key-gear-label">Key Gear</div>' : ''}
             <div class="gears-used-text" contenteditable="true" data-path="gearsUsed.${i}.text" data-placeholder="e.g. 3x Lonewolf">${g.text}</div>
             <div style="font-size:0.7rem; color:var(--text-muted); margin-top:8px; cursor:pointer;" onclick="toggleKeyGear(${i})">Toggle Key Gear</div>
           </div>
         `).join('')}
-        <div class="btn-add-item glass-panel" style="min-height: 80px;" onclick="addItem('gearsUsed')"><span>+ Add Gear</span></div>
+        <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('gearsUsed')"><span>+ Add Gear</span></div>
       </div>
-      <div class="gear-panel-wrap glass-panel" style="margin-top: 1.5rem; padding: 1rem;">
+      <div class="gear-panel-wrap" style="margin-top: 1.5rem;">
         ${renderEditableImage('gearPanelImage', '2.7/1', '180px')}
       </div>
     </section>
@@ -299,13 +299,13 @@ function renderBuilder() {
     <!-- DEVIATION -->
     <section class="build-section">
       <div class="build-section-header"><h2 class="build-section-title" style="color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; font-weight:800;">Deviation</h2></div>
-      <div class="glass-panel" style="padding:2rem;">
-        <div style="font-size:2rem; font-weight:900; color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; margin-bottom:2rem; text-shadow:0 0 20px rgba(255,255,255,0.2); text-align:center;" contenteditable="true" data-path="deviation.name" data-placeholder="Deviation Name">${currentBuild.deviation.name}</div>
+      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:2rem;">
+        <div style="font-size:2rem; font-weight:900; color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; margin-bottom:2rem; text-shadow:0 0 20px rgba(0,229,255,0.3); text-align:center;" contenteditable="true" data-path="deviation.name" data-placeholder="Deviation Name">${currentBuild.deviation.name}</div>
         <div style="display:flex; flex-wrap:wrap; gap:2rem; justify-content:center; width:100%;">
-          <div class="glass-panel" style="flex:1; min-width:300px; max-width:400px; padding:1.5rem; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.2);">
+          <div style="flex:1; min-width:300px; max-width:400px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:1.5rem; display:flex; align-items:center; justify-content:center;">
             ${renderEditableImage('deviation.image', '2/1', '150px')}
           </div>
-          <div class="glass-panel" style="flex:1; min-width:300px; max-width:400px; padding:1.5rem; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.2);">
+          <div style="flex:1; min-width:300px; max-width:400px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:1.5rem; display:flex; align-items:center; justify-content:center;">
             ${renderEditableImage('deviation.traitsImage', '9/10', '250px')}
           </div>
         </div>
@@ -315,7 +315,7 @@ function renderBuilder() {
     <!-- CRADLE -->
     <section class="build-section">
       <div class="build-section-header"><h2 class="build-section-title" style="color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; font-weight:800;">Cradle Overrides</h2></div>
-      <div class="glass-panel" style="display:flex; justify-content:center; padding:2rem;">
+      <div style="display:flex; justify-content:center; padding:2rem; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:16px;">
         <div style="width:100%; max-width:1000px;">
           ${renderEditableImage('cradleImage', '5/3', '300px')}
         </div>
@@ -325,16 +325,16 @@ function renderBuilder() {
     <!-- SKINS -->
     <section class="build-section">
       <div class="build-section-header"><h2 class="build-section-title" style="color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; font-weight:800;">Skins</h2></div>
-      <div class="skin-bonus-banner glass-panel" style="padding:1.5rem; margin-bottom:1rem; display:flex; gap:1rem; align-items:center;">
+      <div class="skin-bonus-banner" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:1.5rem; margin-bottom:1rem; display:flex; gap:1rem; align-items:center;">
         <div class="skin-bonus-tag-wrap" style="display:flex; align-items:center; gap:0.5rem; border-right:1px solid rgba(255,255,255,0.1); padding-right:1rem;">
-          <span class="skin-bonus-badge" style="background:var(--accent-amber); color:#000; font-weight:900; font-size:0.7rem; padding:4px 8px; border-radius:4px; text-transform:uppercase;">SET BONUS</span>
+          <span class="skin-bonus-badge" style="background:var(--accent-blue); color:#000; font-weight:900; font-size:0.7rem; padding:4px 8px; border-radius:4px; text-transform:uppercase;">SET BONUS</span>
           <span class="skin-bonus-set" style="font-weight:800; color:var(--text-primary);" contenteditable="true" data-path="skinBonus.set" data-placeholder="Skin Set Name">${currentBuild.skinBonus.set}</span>
         </div>
         <div class="skin-bonus-value" style="color:var(--text-secondary); font-size:0.95rem;" contenteditable="true" data-path="skinBonus.bonus" data-placeholder="Bonus Description">${currentBuild.skinBonus.bonus}</div>
       </div>
       <div class="skin-grid-clean" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
         ${currentBuild.gear.map((g, i) => `
-          <div class="skin-text-card glass-panel" style="padding:1rem;">
+          <div class="skin-text-card" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:1rem;">
             <div class="skin-slot-header" style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; font-weight:700; margin-bottom:0.5rem;">${g.slot}</div>
             <div class="skin-name-display" style="color:var(--text-primary); font-weight:600;" contenteditable="true" data-path="gear.${i}.skin" data-placeholder="Skin Name">${g.skin}</div>
           </div>
@@ -349,14 +349,14 @@ function renderBuilder() {
         ${currentBuild.accessories.map((a, i) => `
           <div class="editable-card-wrapper">
             <button class="btn-remove-item" onclick="removeItem('accessories', ${i})">×</button>
-            <div class="accessory-card glass-panel" style="padding:1rem; display:flex; gap:1rem; align-items:center;">
+            <div class="accessory-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:1rem; display:flex; gap:1rem; align-items:center;">
               <div class="accessory-slot" style="color:var(--text-muted); font-weight:700; font-size:0.8rem; text-transform:uppercase; min-width:100px;" contenteditable="true" data-path="accessories.${i}.slot" data-placeholder="Slot (e.g. Muzzle)">${a.slot}</div>
               <div class="accessory-name" style="color:var(--text-primary); font-weight:700;" contenteditable="true" data-path="accessories.${i}.name" data-placeholder="Accessory Name">${a.name}</div>
               <div class="accessory-desc" style="color:var(--text-secondary); font-size:0.9rem; margin-left:auto;" contenteditable="true" data-path="accessories.${i}.desc" data-placeholder="Description">${a.desc}</div>
             </div>
           </div>
         `).join('')}
-        <div class="btn-add-item glass-panel" style="min-height: 60px;" onclick="addItem('accessories')">
+        <div class="btn-add-item" style="min-height: 60px;" onclick="addItem('accessories')">
           <span>+ Add Accessory</span>
         </div>
       </div>
@@ -372,13 +372,13 @@ function renderBuilder() {
             ${currentBuild.drinks.map((d, i) => `
               <div class="editable-card-wrapper">
                 <button class="btn-remove-item" onclick="removeItem('drinks', ${i})">×</button>
-                <div class="glass-panel" style="padding:1rem; display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:1rem; display:flex; flex-direction:column; gap:0.5rem;">
                   <div style="font-weight:700; color:var(--text-primary);" contenteditable="true" data-path="drinks.${i}.name" data-placeholder="Drink Name">${d.name}</div>
                   <div style="font-size:0.9rem; color:var(--text-secondary);" contenteditable="true" data-path="drinks.${i}.buff" data-placeholder="Buff Effect">${d.buff}</div>
                 </div>
               </div>
             `).join('')}
-            <div class="btn-add-item glass-panel" style="min-height: 80px;" onclick="addItem('drinks')"><span>+ Add Drink</span></div>
+            <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('drinks')"><span>+ Add Drink</span></div>
           </div>
         </div>
         <div>
@@ -387,13 +387,13 @@ function renderBuilder() {
             ${currentBuild.foods.map((f, i) => `
               <div class="editable-card-wrapper">
                 <button class="btn-remove-item" onclick="removeItem('foods', ${i})">×</button>
-                <div class="glass-panel" style="padding:1rem; display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:1rem; display:flex; flex-direction:column; gap:0.5rem;">
                   <div style="font-weight:700; color:var(--text-primary);" contenteditable="true" data-path="foods.${i}.name" data-placeholder="Food Name">${f.name}</div>
                   <div style="font-size:0.9rem; color:var(--text-secondary);" contenteditable="true" data-path="foods.${i}.buff" data-placeholder="Buff Effect">${f.buff}</div>
                 </div>
               </div>
             `).join('')}
-            <div class="btn-add-item glass-panel" style="min-height: 80px;" onclick="addItem('foods')"><span>+ Add Food</span></div>
+            <div class="btn-add-item" style="min-height: 80px;" onclick="addItem('foods')"><span>+ Add Food</span></div>
           </div>
         </div>
       </div>
@@ -404,13 +404,13 @@ function renderBuilder() {
       <div class="build-section-header"><h2 class="build-section-title" style="color:var(--text-primary); text-transform:uppercase; letter-spacing:2px; font-weight:800;">Notes</h2></div>
       <div class="notes-list" style="display:flex; flex-direction:column; gap:0.75rem;">
         ${currentBuild.notes.map((n, i) => `
-          <div class="note-item editable-card-wrapper glass-panel" style="padding:1.25rem 2rem; display:flex; gap:1rem;">
+          <div class="note-item editable-card-wrapper" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:1.25rem 2rem; display:flex; gap:1rem;">
             <button class="btn-remove-item" style="right:0.5rem; top:0.5rem;" onclick="removeItem('notes', ${i})">×</button>
-            <span class="note-bullet" style="color:var(--accent-amber); font-weight:bold; font-size:1.2rem; line-height:1;">—</span>
+            <span class="note-bullet" style="color:var(--accent-blue); font-weight:bold; font-size:1.2rem; line-height:1;">—</span>
             <span class="note-text" style="color:var(--text-primary); font-size:1rem; line-height:1.6;" contenteditable="true" data-path="notes.${i}" data-placeholder="Add a note...">${n}</span>
           </div>
         `).join('')}
-        <div class="btn-add-item glass-panel" style="min-height: 60px; margin-top: 10px;" onclick="addItem('notes')">
+        <div class="btn-add-item" style="min-height: 60px; margin-top: 10px;" onclick="addItem('notes')">
           <span>+ Add Note</span>
         </div>
       </div>
@@ -453,7 +453,7 @@ function renderBuilder() {
 
 function renderEditableWeaponCard(w, title, path) {
   return `
-    <div class="glass-panel" style="flex:1; min-width:300px; max-width:500px; padding:2rem; text-align:center;">
+    <div style="flex:1; min-width:300px; max-width:500px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:2rem; text-align:center;">
       <h3 style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; font-weight:700;">${title}</h3>
       <div style="font-size:1.5rem; font-weight:800; color:var(--text-primary);" contenteditable="true" data-path="${path}.name" data-placeholder="Weapon Name">${w.name}</div>
       
@@ -494,7 +494,7 @@ function renderEditableGearCard(g, path) {
         </div>`;
 
   return `
-    <div class="glass-panel" style="padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between;">
+    <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between;">
       <div>
         <div style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem; font-weight:700;">${g.slot}</div>
         
