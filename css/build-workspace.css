@@ -20,15 +20,15 @@
 .build-id-bar {
   position: relative;
   padding: 72px 0 0;       /* 56px nav + 16px breathing room */
-  background: var(--bg-primary);
+  background: transparent;
   border-bottom: 1px solid rgba(255,255,255,0.06);
   z-index: 10;
 }
 
 .build-id-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 12px 2rem 14px;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 2.5rem 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -138,9 +138,11 @@
   display: flex;
   /* Viewport minus: notch-nav (56px) + id-bar-top-padding (72px) + id-bar-content (~50px) + bottom-nav (~60px) = ~238px */
   height: calc(100vh - 238px);
-  max-width: 1500px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   overflow: hidden;
+  background: transparent;
 }
 
 /* ---- Persistent Left Sidebar ---- */
@@ -303,8 +305,9 @@
 /* ---- Center Main Content ---- */
 .ws-main {
   flex-grow: 1;
+  width: 100%;
   position: relative;
-  background: var(--bg-primary);
+  background: transparent;
   overflow: hidden; /* Canvas and SVGs handle internal layout */
 }
 
