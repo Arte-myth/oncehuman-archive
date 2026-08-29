@@ -245,11 +245,6 @@ function renderNavbar() {
   </div>
   <div class="notch-profile" id="nav-auth-slot">
     <!-- Auth UI injected here by updateNavbarAuthUI() -->
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-      <circle cx="12" cy="7" r="4"></circle>
-    </svg>
-    _arte_myth_
   </div>
 </nav>
 
@@ -281,12 +276,13 @@ function updateNavbarAuthUI() {
 
   if (window.currentUser) {
     const avatarUrl = window.currentUser.user_metadata?.avatar_url || '';
+    const displayName = window.currentUser.user_metadata?.nickname || window.currentUser.user_metadata?.full_name || window.currentUser.email?.split('@')[0] || 'Profile';
     
     if (slot) {
       slot.innerHTML = `
         <div onclick="window.showProfileModal()" style="display:flex; align-items:center; gap:8px; cursor:pointer;" title="Profile">
-          ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : ''}
-          <span style="color:var(--text-primary); font-family:var(--font-heading); font-size:0.9rem;">_arte_myth_</span>
+          ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:28px; height:28px; border-radius:50%;">` : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
+          <span style="color:var(--text-primary); font-family:var(--font-heading); font-size:0.9rem;">${displayName}</span>
         </div>
       `;
     }
@@ -294,7 +290,7 @@ function updateNavbarAuthUI() {
       mobileSlot.innerHTML = `
         <div onclick="window.showProfileModal()" style="display:flex; flex-direction:column; align-items:center; width:100%; height:100%; justify-content:center; cursor:pointer;">
           ${avatarUrl ? `<img src="${avatarUrl}" alt="Avatar" style="width:24px; height:24px; border-radius:50%; margin-bottom: 4px;">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
-          <span>_arte_myth_</span>
+          <span>${displayName}</span>
         </div>
       `;
     }
