@@ -226,14 +226,14 @@
         '<div style="display:flex; gap:2rem; flex-wrap:wrap; justify-content:center;">' +
           
           '<!-- Primary Weapon Card -->' +
-          '<div style="flex:1; min-width:300px; max-width:500px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:2rem; text-align:center;">' +
+          '<div class="glass-panel" style="flex:1; min-width:300px; max-width:500px; padding:2rem; text-align:center;">' +
             '<h3 style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; font-weight:700;">Primary Weapon</h3>' +
             '<div style="font-size:1.5rem; font-weight:800; color:var(--text-primary);">' + build.primaryWeapon.name + '</div>' +
             weaponImgHtml +
           '</div>' +
 
           '<!-- Details Card -->' +
-          '<div style="flex:1; min-width:300px; max-width:500px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:2.5rem 2rem; display:flex; flex-direction:column; justify-content:center; gap:1.5rem;">' +
+          '<div class="glass-panel" style="flex:1; min-width:300px; max-width:500px; padding:2.5rem 2rem; display:flex; flex-direction:column; justify-content:center; gap:1.5rem;">' +
             
             '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1rem;">' +
               '<span style="color:var(--text-muted); font-size:0.9rem;">Weapon Type</span>' +
@@ -356,7 +356,7 @@ function createWeaponCard(w, label) {
           var bonusHtml = '<div class="gear-set-bonuses-title">Gears Used</div><div class="gears-used-grid" style="display: flex; flex-direction: column; gap: 1rem; flex: 1;">';
           currentBuild.gearsUsed.forEach(function(g) {
             var isKey = g.keyGear;
-            var cl = 'gears-used-card' + (isKey ? ' key-gear-card' : '');
+            var cl = 'gears-used-card glass-panel' + (isKey ? ' key-gear-card' : '');
             bonusHtml += '<div class="' + cl + '">';
             if (isKey) {
               bonusHtml += '<div class="key-gear-label">KEY GEAR</div>';
@@ -388,7 +388,7 @@ function createWeaponCard(w, label) {
         ? '<div class="gear-callout-modimg-wrap">' +
             '<img src="' + ann.modImg + '" class="gear-callout-modimg">' +
           '</div>'
-        : '<div class="gear-callout-modimg-wrap" style="width:160px; height:48px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">' + (ann.modName || 'None') + '</div>';
+        : '<div class="gear-callout-modimg-wrap glass-panel" style="width:160px; height:48px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">' + (ann.modName || 'None') + '</div>';
 
       var furHtml = ann.fur
         ? '<div class="gear-callout-fur">' +

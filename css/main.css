@@ -6,9 +6,9 @@
 
 /* ---- CSS Variables ---- */
 :root {
-  /* Core Colors */
-  --bg-primary:    #080808;
-  --bg-secondary:  #121212;
+  /* Core Colors - Obsidian & Amber */
+  --bg-primary:    #0a0a0c;
+  --bg-secondary:  #111114;
   --bg-card:       rgba(255, 255, 255, 0.02);
   --bg-card-hover: rgba(0, 229, 255, 0.05);
   --bg-glass:      rgba(0, 0, 0, 0.5);
@@ -97,10 +97,32 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: 
-    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.03) 0%, transparent 20%),
-    radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 20%),
-    radial-gradient(circle at 30% 90%, rgba(245, 158, 11, 0.02) 0%, transparent 25%),
-    radial-gradient(circle at 70% 10%, rgba(255, 255, 255, 0.02) 0%, transparent 25%);
+    radial-gradient(circle at 10% 20%, rgba(148, 163, 184, 0.04) 0%, transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.03) 0%, transparent 30%),
+    radial-gradient(circle at 30% 90%, rgba(148, 163, 184, 0.03) 0%, transparent 35%),
+    radial-gradient(circle at 70% 10%, rgba(245, 158, 11, 0.02) 0%, transparent 35%);
+}
+
+/* ---- Glassmorphism Utility ---- */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.4);
+
 }
 
 /* Specific class if needed on top of body */
