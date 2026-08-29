@@ -659,21 +659,13 @@ function createWeaponCard(w, label) {
   }
 
   function renderCradle(build, center) {
-    var nodesHtml = (build.cradle || []).map(function(n) {
-      return '<div class="sidebar-lo-item"><span class="sidebar-lo-icon">⬡</span>' +
-        '<div class="sidebar-lo-content"><div class="sidebar-lo-value">' + n.name + '</div>' +
-        (n.desc ? '<div class="sidebar-lo-label">' + n.desc + '</div>' : '') + '</div></div>';
-    }).join('');
-
-    var imgHtml = build.cradleImage ? '<img src="' + build.cradleImage + '" class="cradle-ws-img">' : '';
-
-    center.innerHTML =
-      '<div class="cradle-ws-layout">' +
-        '<div><div class="cradle-ws-nodes-label">Active Nodes</div>' +
-        '<div class="cradle-ws-nodes-display">' + build.cradleNodes + '</div></div>' +
-        '<div>' + nodesHtml + '</div>' +
-        imgHtml +
-      '</div>';
+    var imgHtml = build.cradleImage ? '<img src="' + build.cradleImage + '" style="width:100%; max-width:1000px; object-fit:contain; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.8);">' : '';
+    
+    if (imgHtml) {
+      center.innerHTML = '<div style="display:flex; justify-content:center; padding:2rem;">' + imgHtml + '</div>';
+    } else {
+      center.innerHTML = '<div class="no-data-center">No cradle image specified for this build.</div>';
+    }
   }
 
   function renderFood(build, center) {
